@@ -1,10 +1,10 @@
 # Forecast challenge: Netherlands pilot (NBI)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24827624.svg)](https://doi.org/10.5281/zenodo.24827624)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24829107.svg)](https://doi.org/10.5281/zenodo.24829107)
 
-This repository builds the input tables of the **Netherlands pilot** of a forest forecasting challenge based on National Forest Inventory (NFI) data. Modelling groups initialise process-based models (e.g. iLand, ForClim) with the Dutch National Forest Inventory (Nederlandse Bosinventarisatie: **NBI6**, 2012–2013, and **NBI7**, 2017–2021) and predict the forest state at **NBI8**, expected by end of April 2027.
+This repository builds the input tables of the **Netherlands pilot** of the Future Forests Forecast Challenge based on National Forest Inventory (NFI) data. Modelling groups initialise forest growth models with the Dutch National Forest Inventory (Nederlandse Bosinventarisatie: **NBI6**, 2012–2013, and **NBI7**, 2017–2021) and predict the forest state at **NBI8**, expected by end of April 2027.
 
-**The tables are published on Zenodo: [doi:10.5281/zenodo.24827624](https://doi.org/10.5281/zenodo.24827624).** Challenge participants only need the Zenodo files. This README explains how to rebuild them from the original sources, and documents their columns and methods.
+**The tables are published on Zenodo: [doi:10.5281/zenodo.24829107](https://doi.org/10.5281/zenodo.24829107).** Challenge participants only need the Zenodo files. This README explains how to rebuild them from the original sources, and documents their columns and methods.
 
 | File | Rows (Zenodo) | Content |
 |------|--------------:|---------|
@@ -12,7 +12,7 @@ This repository builds the input tables of the **Netherlands pilot** of a forest
 | `nbi_environment.csv` | 3,442 | static terrain and soil forcings, one row per plot |
 | `nbi_climate.csv` | 1,938,398 | monthly climate, one row per plot × month (3,377 plots, January 1979 – October 2026) |
 
-The tables join on `plot_id`. Plot locations are confidential: plots are located only by their INSPIRE 1 km cell (see [Plot locations](#plot-locations)).
+The tables join on `plot_id`. Plot locations are confidential: plots are located only by their INSPIRE 1 km cell, and all forcings are computed for that cell, never at the exact plot location.
 
 ## Reproduce the tables
 
@@ -31,17 +31,15 @@ uv run python environment_to_forcing_table.py  # → output/nbi_environment.csv 
 uv run python climate_to_forcing_table.py      # → output/nbi_climate.csv (about 2 min, about 4 GB of memory)
 ```
 
-The environment and climate tables need the forecast table (for the plot ids) and the confidential plot coordinates (see [Inputs](#inputs)). Each script runs checks (coverage, value ranges, no coordinate column) before writing, and prints a summary. The forecast script also writes NBI6 vs NBI7 distribution figures to `output/checks/`. Each table script takes an optional output path as first argument, e.g. `uv run python nbi_to_forecast_table.py /tmp/nbi_forecast.csv`, to compare a rebuild with the Zenodo files.
+The environment and climate tables need the forecast table (for the plot ids) and the confidential plot coordinates (see [Inputs](#inputs)).
 
-**What to expect.** With the inputs of December 2026, the three scripts reproduce the Zenodo tables byte for byte. The forecast table depends only on the files in `data/`. A later download changes the forcing tables in three ways:
+**What to expect.** The forecast table depends only on the files in `data/`. A later download changes the forcing tables in three ways:
 
 - the climate table gets the newer months;
 - the last ERA5-Land month on Zenodo (October 2026) was preliminary and may be revised;
 - SoilGrids is downloaded from `latest`, so a new SoilGrids release changes the soil columns.
 
 `output/` is not stored in git.
-
-The scripts have `# %%` cell markers, so they can be run cell by cell in VS Code. Register the kernel once with `uv run python -m ipykernel install --user --name=forecast-challenge`. Uncomment the autoreload lines at the top, and skip the `main()` cell when debugging.
 
 | File | Role |
 |------|------|
@@ -67,11 +65,11 @@ The scripts have `# %%` cell markers, so they can be run cell by cell in VS Code
 | `data/NBI7_plotmetingen.csv` | `data_NBI7_plotmetingen` (English column names) |
 | `data/NBI6_NBI7_permanent.csv` | `data_permanent_NBI6_NBI7` (permanent plots NBI6 → NBI7) |
 
-Source: Stichting Probos, public NBI databases. Any publication using these data must include an acknowledgement to the Dutch Ministry of Agriculture, Fisheries, Food Security and Nature (LVVN) and cite the main report (Schelhaas et al., 2022, *Zevende Nederlandse Bosinventarisatie*, WOt-rapport 142). See `data/NBI6_README.md` and `data/NBI7_README.md`. The Access database itself (`data/nbi7_access/`, gitignored) is only needed to export the tables again.
+Source: Stichting Probos, public NBI databases.
 
 ### Plot coordinates (confidential, not in the repository)
 
-The environment and climate scripts read `data/NBI7_coordinates.xlsx`: sheet `plotdata`, columns `plotnummer`, `x`, `y` in RD New (EPSG:28992). The coordinates are not public and must be obtained from the NBI data holders. The file is gitignored (`*coordinates*`) and must never be committed.
+The environment and climate scripts read `data/NBI7_coordinates.xlsx`: sheet `plotdata`, columns `plotnummer`, `x`, `y` in RD New (EPSG:28992). The coordinates are not public and must be obtained from the NBI data holders.
 
 ### Terrain and soil (downloaded)
 
@@ -94,11 +92,7 @@ The environment and climate scripts read `data/NBI7_coordinates.xlsx`: sheet `pl
 | `agera5/` | AgERA5 v2.0 (`sis-agrometeorological-indicators`), daily | one zip per variable and year: `2m_temperature` (24-hour mean, maximum, minimum), `precipitation_flux`, `reference_evapotranspiration`, `solar_radiation_flux`, `vapour_pressure` (24-hour mean), `cloud_cover` (24-hour mean), `10m_wind_speed` (24-hour mean) |
 | `era5_land_monthly/` | ERA5-Land monthly means (`reanalysis-era5-land-monthly-means`) | one NetCDF per variable for the whole period: `era5land_monthly_sp.nc` (`surface_pressure`, `monthly_averaged_reanalysis`) and `era5land_monthly_strd.nc` (`surface_thermal_radiation_downwards`, `monthly_averaged_reanalysis_by_hour_of_day` at 00:00) |
 
-**CDS login.** Create a free CDS account and put the API url and key in `~/.cdsapirc` ([instructions](https://cds.climate.copernicus.eu/how-to-api)). Accept the licence of both datasets once on their CDS pages. The CDS runs about five requests per user at a time, so the full download (about 430 requests) takes roughly half a day. `--start` and `--end` (`YYYY-MM`) and `--dir` limit a run, e.g. for a short test.
-
-**Updating.** An interrupted run continues where it stopped. A later run downloads again only the AgERA5 files that do not yet hold the last day of their last month (AgERA5 lags about 8 days), and the two ERA5-Land files, so they hold the latest published month.
-
-Credentials are read from the files above and never go in the repository.
+**CDS login.** Create a free CDS account and put the API url and key in `~/.cdsapirc` ([instructions](https://cds.climate.copernicus.eu/how-to-api)).
 
 ## Releasing on Zenodo
 
@@ -110,8 +104,6 @@ cp zenodo/README.md zenodo/LICENSE output/nbi_forecast.csv output/nbi_environmen
    output/zenodo/dutch-forecast-challenge-pilot/
 (cd output/zenodo && zip -r -X dutch-forecast-challenge-pilot.zip dutch-forecast-challenge-pilot -x '*.DS_Store')
 ```
-
-Use the command line rather than Finder's *Compress*, which adds macOS metadata files (`__MACOSX/`). To extend the climate table to newer months, run `download_climate.py` and `climate_to_forcing_table.py` again, update the row counts and the last month in `zenodo/README.md`, build the archive, and upload it as a *New version* of the Zenodo record.
 
 ## Inventory table
 
@@ -192,7 +184,7 @@ Plots in the same 1 km cell have identical values: 3,377 located plots lie in 3,
 | `cmi_sum_mm` | mm | AgERA5, derived | climate moisture index, `precip_sum_mm` − `pet_sum_mm` |
 | `surface_pressure_mean_kpa` | kPa | ERA5-Land | monthly mean surface air pressure |
 
-**Monthly values.** Fluxes are summed over the days of the month (precipitation, radiation, evapotranspiration, climate moisture index). State variables are averaged (temperature, humidity, vapour pressure deficit, cloud cover, wind, pressure). Monthly maximum and minimum temperature are the means of the daily maxima and minima. AgERA5 monthly values are computed from unrounded daily values. Pressure and longwave radiation come from the ERA5-Land monthly means. Longwave radiation is the monthly mean of the daily total, multiplied by `n_days`. It is taken from the by-hour-of-day product at 00:00 UTC, not from the monthly averaged product. The monthly averaged product is wrong for accumulated variables from September 2022 to February 2024, and ECMWF will not correct it ([known issue](https://forum.ecmwf.int/t/issue-affecting-era5-land-monthly-averaged-reanalysis-for-the-period-september-2022-to-february-2024/2370)). Outside those months, the two products are identical. All values are rounded to 2 decimals.
+**Monthly values.** AgERA5 is daily and is aggregated to months here: fluxes are summed over the days (precipitation, shortwave radiation, evapotranspiration, climate moisture index), and state variables are averaged (temperature, humidity, vapour pressure deficit, cloud cover, wind). Monthly maximum and minimum temperature are the means of the daily maxima and minima. ERA5-Land is used as monthly means: surface pressure as is, and longwave radiation as the monthly mean of the daily total multiplied by n_days. Longwave radiation is taken from the by-hour-of-day product at 00:00 UTC, because the monthly averaged product is wrong for accumulated variables from September 2022 to February 2024 (known issue). All values are rounded to 2 decimals.
 
 **Last month.** The table ends at the last month that has both AgERA5 days and an ERA5-Land monthly mean. ERA5-Land publishes a month only after it has ended, so the latest AgERA5 month is often left out; each run prints which months are left out. The latest ERA5-Land month can be preliminary (`expver` 0005); each run prints it. A month with fewer AgERA5 days than the calendar month has `complete_month = False`. Its sums cover only `n_days` days and are not scaled up.
 
@@ -204,20 +196,11 @@ Plots in the same 1 km cell have identical values: 3,377 located plots lie in 3,
 
 **No noise.** The values are exact AgERA5 and ERA5-Land values. Anyone can therefore match a plot's series to its public 0.1° cell (about 11 × 7 km). This is coarser than the 1 km cell that is published anyway.
 
-## Plot locations
-
-Exact plot locations are confidential and must not reach participants. Plots are shared only at the resolution of the INSPIRE 1 km × 1 km grid (ETRS89-LAEA, EPSG:3035). The INSPIRE Directive (2007/2/EC) defines this grid, and EU-Forest (Mauri et al. 2017) used it to publish NFI plots, including Dutch ones, for privacy reasons. The code keeps to four rules, which any change must preserve:
-
-- `load_plot_locations` (in `environment_to_forcing_table_helpers.py`) reads the coordinates in memory and immediately reduces each plot to its 1 km cell. Every later step uses only that cell: cell means for terrain and soil, and the cell centre for the climate cell. No forcing is computed at the exact plot centre.
-- The tables hold the 1 km cell code (`inspire_1km_cell`) and no coordinate column. All three scripts refuse to write a table with a coordinate column (`assert_no_coordinates`).
-- The download scripts request fixed boxes around the Netherlands, so no plot location is sent to any data provider.
-- Coordinates and anything derived from them at plot level stay out of git (`.gitignore`: `data/NBI7_coordinates.xlsx`, `*coordinates*.csv`, `*coordinates*.xlsx`, `private/`).
-
 ## Citation and sources
 
-Please cite the Zenodo record, [doi:10.5281/zenodo.24827624](https://doi.org/10.5281/zenodo.24827624) (the record page gives the full citation). Cite the sources as well:
+Please cite the Zenodo record, [doi:10.5281/zenodo.24829107](https://doi.org/10.5281/zenodo.24829107) (the record page gives the full citation). Cite the sources as well:
 
-- **NBI:** Schelhaas et al. (2022), *Zevende Nederlandse Bosinventarisatie*, WOt-rapport 142, with an acknowledgement to the Dutch Ministry of LVVN (see [NBI tables](#nbi-tables-in-the-repository)).
+- **NBI:** Schelhaas et al. (2022), *Zevende Nederlandse Bosinventarisatie*, WOt-rapport 142.
 - **AgERA5:** Boogaard et al. (2020), *Agrometeorological indicators from 1979 to present derived from reanalysis*, Copernicus Climate Change Service (C3S) Climate Data Store, doi:10.24381/cds.6c68c9bb (CC BY 4.0).
 - **ERA5-Land:** Muñoz Sabater (2019), *ERA5-Land monthly averaged data from 1950 to present*, C3S Climate Data Store, doi:10.24381/cds.68d2bb30 (CC BY 4.0). Contains modified Copernicus Climate Change Service information (2026).
 - **ASTER GDEM:** NASA/METI/AIST/Japan Spacesystems and U.S./Japan ASTER Science Team (2019), *ASTER Global Digital Elevation Model V003*, doi:10.5067/ASTER/ASTGTM.003.
