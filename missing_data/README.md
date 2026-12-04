@@ -1,6 +1,6 @@
 # Missing data in the NBI6 + NBI7 forecast table
 
-This folder explains why some plots, rows and values are missing from `output/nbi_forecast.csv`. The analysis scripts are not part of the repository; only the results are kept here.
+This folder explains why some plots, rows and values are missing from the inventory table `nbi_forecast.csv`. The analysis scripts are not published; only the results are kept here.
 
 | File | Content |
 |------|---------|
@@ -42,7 +42,7 @@ Status changes between surveys are real and informative. For example, 118 plots 
 | Columns | NA when | Why |
 |---------|---------|-----|
 | `dbh_growth_*`, `recruitment_stems_ha`, `harvest_stems_patch`, `mortality_stems_patch` | every NBI6 row | no earlier survey in this dataset (by design: NA, never 0) |
-| same | NBI7 rows on non-permanent plots | in NBI6, temporary plots were not marked, so individual trees cannot be re-identified (NBI7 field instruction). Only the 1,413 plots in `data/NBI6_NBI7_permanent.csv` support tree-level dynamics |
+| same | NBI7 rows on non-permanent plots | in NBI6, temporary plots were not marked, so individual trees cannot be re-identified (NBI7 field instruction). Only the 1,413 permanent plots (NBI table `data_permanent_NBI6_NBI7`, column `permanent`) support tree-level dynamics |
 | `dbh_growth_*` | 925 of 4,816 NBI7 rows on permanent plots | the species has no surviving tree (alive in both surveys), e.g. only recruits |
 
 Of the 1,413 permanent plots, 1,355 are in the table for both surveys. The others had no living trees in one of the two surveys (e.g. clear-cut and regrowth).
@@ -64,4 +64,4 @@ Of the 1,413 permanent plots, 1,355 are in the table for both surveys. The other
 
 ## 6. Data source mix-up (fixed)
 
-Before 2026-11-25, `data/NBI6_boomgegevens.csv` held the **MFV** (2001–2005) tree table, not NBI6: 99.997% of rows match `data_MFV_boomgegevens` in the Access database. As a result, earlier "NBI6 → NBI7" growth and recruitment were actually MFV → NBI7. `data/NBI6_boomgegevens.csv` is now exported from `data_NBI6_boomgegevens` (`mdb-export`).
+Before 2026-11-25, the NBI6 tree input of the code (`data/NBI6_boomgegevens.csv`) held the **MFV** (2001–2005) tree table, not NBI6: 99.997% of rows match `data_MFV_boomgegevens` in the Access database. As a result, earlier "NBI6 → NBI7" growth and recruitment were actually MFV → NBI7. `data/NBI6_boomgegevens.csv` is now exported from `data_NBI6_boomgegevens` (`mdb-export`).
