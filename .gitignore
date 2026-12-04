@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.egg-info/
+.DS_Store
+data/nbi7_access/
+notes.md
+
+# Plot coordinates: never commit
+data/NBI7_coordinates.xlsx
+*coordinates*.csv
+*coordinates*.xlsx
+private/
+
+# Environmental forcing inputs (downloaded by hand, not redistributed)
+data/environment/
+
+# Output tables and figures: published on Zenodo, not in git (too large)
+output/

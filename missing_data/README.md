@@ -1,0 +1,67 @@
+# Missing data in the NBI6 + NBI7 forecast table
+
+This folder explains why some plots, rows and values are missing from `output/nbi_forecast.csv`. The analysis scripts are not part of the repository; only the results are kept here.
+
+| File | Content |
+|------|---------|
+| [`non_missing_per_column.png`](non_missing_per_column.png) | Non-missing values per output column, split by survey |
+| [`plot_status_per_survey.png`](plot_status_per_survey.png) | Why each plot id is (or is not) in the table, per survey |
+| [`plot_status.csv`](plot_status.csv) | One row per plot id (NBI6 ∪ NBI7): status in NBI6 and in NBI7 (no coordinates) |
+
+Numbers below refer to the table built on 2026-11-25.
+
+## 1. Plot level: why a plot has no rows
+
+There are 3,936 plot ids across both surveys. A plot has rows for a survey only if that survey measured at least one living tree (NBI6 class 1–3, NBI7 class 1–4; DBH ≥ 5 cm) inside the plot circle.
+
+| Status | NBI6 | NBI7 | Reason |
+|--------|-----:|-----:|--------|
+| in table | 3,063 | 3,090 | measured, ≥ 1 living tree |
+| plot not in survey | 256 | 332 | the plot id is absent from that survey's plot table (see §2) |
+| 92 no permission | 86 | 183 | not measured: owner refused access |
+| 93 inaccessible | 114 | 152 | not measured: point unreachable |
+| 94 not visited | 5 | 4 | not measured |
+| 91 not forest | 121 | 66 | point is not forest at that survey |
+| 95 deforested | 49 | 20 | forest removed (land-use change) |
+| 96 not in selection | 133 | 3 | outside the forest map used to select points |
+| forest, no tree records | 78 | 52 | forest but no tallied trees (e.g. young stand, all trees < 5 cm) |
+| trees, none living ≥ 5 cm in circle | 31 | 34 | only dead, lying, removed or out-of-circle trees |
+
+Codes 91–96 are the NBI stand-form codes (`verschijningsvorm` / `stand_form`, `lookup_NBI7_Verschijningsvorm`). For codes 91–96 the NBI7 database replaces all measurement fields with N/A (NBI7 README, errata July 2024). The survey date is also missing for 133 NBI6 and 102 NBI7 plots, all of them not visited.
+
+Status changes between surveys are real and informative. For example, 118 plots are in the table for NBI6 but not part of NBI7, and 17 plots in the table for NBI6 are deforested (95) in NBI7. See the cross-table in `plot_status.csv`.
+
+## 2. Plot ids that appear in only one survey (not revisited / ID mismatch)
+
+- **NBI7 replacement plots (67).** When an earlier point could not be found, NBI7 crews set up a new permanent point at the same coordinates with an id ≥ 91000 (NBI7 field instruction: Daamen, Clerkx & Schelhaas, WOt-technical report 151). The old id is stored in `plot_number_old`. In the table these are different `plot_id`s, so the NBI6 rows (old id) and NBI7 rows (new id) are not linked. Trees cannot be rematched.
+- **Renumbered 90xxx plots (92).** Renumbered before NBI6. They keep the same id in both surveys and need no action; 81 of them are permanent.
+- The remaining one-survey plot ids reflect changes in the sample: points that became forest, or left the forest map, between surveys.
+
+## 3. Row level: why dynamic variables are NA
+
+| Columns | NA when | Why |
+|---------|---------|-----|
+| `dbh_growth_*`, `recruitment_stems_ha`, `harvest_stems_patch`, `mortality_stems_patch` | every NBI6 row | no earlier survey in this dataset (by design: NA, never 0) |
+| same | NBI7 rows on non-permanent plots | in NBI6, temporary plots were not marked, so individual trees cannot be re-identified (NBI7 field instruction). Only the 1,413 plots in `data/NBI6_NBI7_permanent.csv` support tree-level dynamics |
+| `dbh_growth_*` | 925 of 4,816 NBI7 rows on permanent plots | the species has no surviving tree (alive in both surveys), e.g. only recruits |
+
+Of the 1,413 permanent plots, 1,355 are in the table for both surveys. The others had no living trees in one of the two surveys (e.g. clear-cut and regrowth).
+
+## 4. Value level
+
+| Column | Missing | Why |
+|--------|--------:|-----|
+| `plot_area_ha`, `volume_growth_m3_ha_yr` | 3 NBI7 rows (plots 44932, 59631, 83396) | stand form 95 (deforested): area set to N/A in the NBI7 database although living trees were tallied |
+
+## 5. Tree level: records not used
+
+| | NBI6 | NBI7 | Why |
+|--|-----:|-----:|-----|
+| tree records | 79,880 | 78,370 | |
+| class 0 "removed" (no DBH) | 6,800 | 5,615 | tree gone since the previous survey; NBI7 fate in `harvest_status` |
+| dead / lying classes | 4,711 + 33 + 4 + 4,266 + 590 | 5,162 + 995 + 4,705 + 1,305 | NBI6: 4–8; NBI7: 5–8 |
+| living ≥ 5 cm but outside the current circle (`stems_per_ha` = 0) | 1,598 | 1,935 | the radius shrank; the tree is kept for rematch only |
+
+## 6. Data source mix-up (fixed)
+
+Before 2026-11-25, `data/NBI6_boomgegevens.csv` held the **MFV** (2001–2005) tree table, not NBI6: 99.997% of rows match `data_MFV_boomgegevens` in the Access database. As a result, earlier "NBI6 → NBI7" growth and recruitment were actually MFV → NBI7. `data/NBI6_boomgegevens.csv` is now exported from `data_NBI6_boomgegevens` (`mdb-export`).
