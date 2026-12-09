@@ -44,14 +44,32 @@ The environment and climate tables need the forecast table (for the plot ids) an
 | File | Role |
 |------|------|
 | `nbi_to_forecast_table.py` | Inventory table: load, build, check, write |
-| `nbi_to_forecast_table_helpers.py` | Loaders, plot-size standardisation, state and dynamics aggregation, checks |
+| `nbi_inventory.py` | NBI6 / NBI7 constants, column lists, plot-id parsing, loaders |
+| `forecast_table.py` | Plot-size standardisation, state and dynamics aggregation, table assembly |
+| `forecast_checks.py`, `check_figures.py` | Checks and distribution figures of the inventory table |
 | `download_environment.py` | Download ASTER GDEM v3 tiles and SoilGrids 2.0 layers for a box around the Netherlands |
 | `environment_to_forcing_table.py` | Environmental forcing table |
-| `environment_to_forcing_table_helpers.py` | Plot locations → INSPIRE 1 km cells, cell means of elevation, slope and soil, checks |
+| `environment_sources.py` | Terrain and soil settings, column lists, input files |
+| `environment_table.py` | Raster sampling, cell means of elevation, slope and soil |
+| `environment_checks.py` | Checks of the environmental table |
 | `download_climate.py` | Download daily AgERA5 v2.0 and monthly ERA5-Land for the box from the Copernicus Climate Data Store |
 | `climate_to_forcing_table.py` | Monthly climate table |
-| `climate_to_forcing_table_helpers.py` | Reading AgERA5 / ERA5-Land, plot → climate cell, derived variables, monthly aggregation, checks |
+| `climate_sources.py` | AgERA5 / ERA5-Land variables (requests and units), column lists, readers |
+| `climate_table.py` | Plot → climate cell, derived variables, monthly aggregation |
+| `climate_checks.py` | Checks of the climate table |
+| `paths.py` | Every file and directory path |
+| `coordinate_systems.py` | CRS codes and transformations, INSPIRE 1 km cell codes |
+| `plot_locations.py` | Plot ids, confidential coordinates → INSPIRE 1 km cell, check that no coordinate is written |
+| `tests/` | pytest tests (see [Tests](#tests)) |
 | `zenodo/` | README and licence packed with the tables for Zenodo (see [Releasing on Zenodo](#releasing-on-zenodo)) |
+
+### Tests
+
+```bash
+uv run pytest      # about 3 s
+```
+
+The tests use small hand-made inputs and a sample of 15 plots from the NBI tables (`tests/data/`). They need neither the confidential coordinates nor the downloaded forcing inputs. `tests/test_end_to_end.py` checks that the inventory table is byte-identical to its reference (see `tests/data/README.md`). The environment and climate tables can only be compared by hand, by someone who holds their inputs: re-run them and compare with the previous files.
 
 ## Inputs
 

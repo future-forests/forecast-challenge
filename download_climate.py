@@ -67,7 +67,9 @@ from pathlib import Path
 
 import cdsapi
 
-DEFAULT_DIR = Path("data/environment/climate")
+from climate_sources import AGERA5_VARIABLES, ERA5_LAND_VARIABLES, agera5_member_date
+from paths import CLIMATE_DIR, agera5_zip, era5_land_file
+
 FIRST_MONTH = "1979-01"  # first month of AgERA5
 WORKERS = 4  # requests queued at the CDS at the same time
 
@@ -75,28 +77,9 @@ WORKERS = 4  # requests queued at the CDS at the same time
 # 0.2° so that coastal plots can use the nearest land cell.
 AREA = [54.0, 3.0, 50.5, 7.5]
 
-AGERA5 = "sis-agrometeorological-indicators"
+AGERA5 ="sis-agrometeorological-indicators"
 AGERA5_VERSION = "2_0"
-# name: (CDS variable, CDS statistic or None)
-AGERA5_VARIABLES = {
-    "tas": ("2m_temperature", "24_hour_mean"),
-    "tasmax": ("2m_temperature", "24_hour_maximum"),
-    "tasmin": ("2m_temperature", "24_hour_minimum"),
-    "pr": ("precipitation_flux", None),
-    "pet": ("reference_evapotranspiration", None),
-    "rsds": ("solar_radiation_flux", None),
-    "vap": ("vapour_pressure", "24_hour_mean"),
-    "clt": ("cloud_cover", "24_hour_mean"),
-    "wind": ("10m_wind_speed", "24_hour_mean"),
-}
-
 ERA5_LAND = "reanalysis-era5-land-monthly-means"
-# name: (CDS variable, CDS product type); file era5_land_monthly/era5land_monthly_<name>.nc
-ERA5_LAND_VARIABLES = {
-    "sp": ("surface_pressure", "monthly_averaged_reanalysis"),
-    "strd": ("surface_thermal_radiation_downwards", "monthly_averaged_reanalysis_by_hour_of_day"),
-}
-ERA5_LAND_DIR = "era5_land_monthly"
 
 DAYS = [f"{d:02d}" for d in range(1, 32)]
 
@@ -127,7 +110,7 @@ def year_chunks(months):
 
 # ---- requests ---------------------------------------------------------------
 def agera5_request(name, year, months):
-    variable, statistic = AGERA5_VARIABLES[name]
+    variable, statistic = AGERA5_VARIABLES[name][:2]
     request = {"variable": variable, "year": [str(year)],
                "month": [f"{m:02d}" for m in months], "day": DAYS,
                "version": AGERA5_VERSION, "area": AREA}
@@ -138,7 +121,7 @@ def agera5_request(name, year, months):
 
 def era5land_request(name, years, months):
     """Every month of every year (the CDS returns the published ones)."""
-    variable, product_type = ERA5_LAND_VARIABLES[name]
+    variable, product_type = ERA5_LAND_VARIABLES[name][:2]
     return {"product_type": [product_type], "variable": [variable],
             "year": [str(y) for y in years], "month": [f"{m:02d}" for m in months],
             "time": ["00:00"], "data_format": "netcdf", "download_format": "unarchived",
@@ -151,7 +134,7 @@ def agera5_complete(target, year, month):
         return False
     last = date(year, month, calendar.monthrange(year, month)[1])
     with zipfile.ZipFile(target) as z:
-        return any(f"_AgERA5_{last:%Y%m%d}_" in n for n in z.namelist())
+        return any(agera5_member_date(n) == f"{last:%Y%m%d}" for n in z.namelist())
 
 
 def remove_covered(target):
@@ -172,13 +155,13 @@ def tasks(start, end, out_dir):
     out = []
     for year, ms in year_chunks(months).items():
         for name in AGERA5_VARIABLES:
-            target = out_dir / "agera5" / f"{name}_{year}_{ms[0]:02d}-{ms[-1]:02d}.zip"
+            target = agera5_zip(out_dir, name, year, ms[0], ms[-1])
             out.append((AGERA5, agera5_request(name, year, ms), target,
                         not agera5_complete(target, year, ms[-1])))
     years = sorted({y for y, _ in months})
     month_numbers = sorted({m for _, m in months})
     for name in ERA5_LAND_VARIABLES:
-        target = out_dir / ERA5_LAND_DIR / f"era5land_monthly_{name}.nc"
+        target = era5_land_file(out_dir, name)
         out.append((ERA5_LAND, era5land_request(name, years, month_numbers), target, True))
     return out
 
@@ -208,7 +191,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Download AgERA5 and ERA5-Land for the Netherlands.")
     parser.add_argument("--start", default=FIRST_MONTH, help="first month, YYYY-MM (default 1979-01)")
     parser.add_argument("--end", default=None, help="last month, YYYY-MM (default: this month)")
-    parser.add_argument("--dir", default=str(DEFAULT_DIR), help=f"output folder (default {DEFAULT_DIR})")
+    parser.add_argument("--dir", default=str(CLIMATE_DIR), help=f"output folder (default {CLIMATE_DIR})")
     parser.add_argument("--workers", type=int, default=WORKERS, help="parallel requests")
     args = parser.parse_args(argv)
 

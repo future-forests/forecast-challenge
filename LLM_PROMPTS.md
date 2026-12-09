@@ -79,3 +79,44 @@ From 2026-11-25 on, this repository is developed with the help of a large langua
 > Please ask me questions if there is anything to clarify before you are taking decisions. Don't push any commits, I will review it first.
 >
 > Also add this prompt to @LLM_PROMPTS.md
+
+---
+
+## 2026-12-09: Claude Code (Claude Opus 5.5)
+
+### Prompt
+
+> # Task
+>
+> # 1. Remove duplication
+> Make sure each of the following is defined in exactly one place and imported everywhere else:
+> - file and directory paths
+> - plot-ID parsing
+> - CRS (coordinate reference system) functions
+> - variable definitions
+>
+> Search the whole repository for copies, not just the file below, and report where you found them.
+>
+> # 2. Split `nbi_to_forecast_table_helpers.py`
+> Replace it with several modules, one per role:
+> - **Constants and NBI-specific loaders:** constants, variable definitions and the functions that read NBI data
+> - **Generic methods and table assembly:** functions that do not depend on NBI, and the code that builds the forecast table
+> - **Checks:** validation and sanity checks
+> - **Matplotlib styling:** plot styles and shared plotting settings
+>
+> Do not keep the word "helpers" in any file name. Give each module a name that says what it contains, and avoid names like `utils` or `common`. Update every import in the repository, and remove the old file once nothing uses it.
+> Do the same for environment and climate helpers
+>
+> # 3. Tests
+> Add pytest tests so that future changes can be checked quickly:
+> - Cover the new modules, especially the functions you moved or merged (plot-ID parsing, CRS functions, table assembly, checks).
+> - Add at least one end-to-end test that checks the forecast table output is the same before and after the refactor. Generate the reference output **before** you change any code.
+> - Use small synthetic or sample data. The tests must not depend on files outside the repository.
+> - Tell me how to run them.
+>
+> # Constraints
+> - Do not change the behaviour or the results. This is a refactor only. If you find a bug, report it and do not fix it silently.
+>
+> Please ask me questions if there is anything to clarify before you are taking decisions. Don't make any commits, I will review it first.
+>
+> Add this prompt into @LLM_PROMPTS.md

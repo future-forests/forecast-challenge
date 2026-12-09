@@ -1,0 +1,21 @@
+"""Shared pytest settings and fixtures (run the tests with: uv run pytest)."""
+from pathlib import Path
+
+import matplotlib
+import pytest
+
+matplotlib.use("Agg")  # figures are only written to files; no window
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture
+def repo_root():
+    """The repository folder (the scripts' default paths are relative to it)."""
+    return REPO_ROOT
+
+
+@pytest.fixture
+def nbi_sample():
+    """Folder with the NBI CSVs of 15 sample plots (tests/data/README.md)."""
+    return REPO_ROOT / "tests" / "data" / "nbi_sample"

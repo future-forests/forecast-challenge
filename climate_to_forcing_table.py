@@ -7,25 +7,8 @@
 #   data/environment/climate/agera5/<name>_<year>_<months>.zip      daily, one NetCDF per day
 #   data/environment/climate/era5_land_monthly/era5land_monthly_<sp|strd>.nc  monthly means
 #
-# Variables (monthly; mean = mean of the daily values, sum = monthly total)
-# ---------
-#   plot_id                       NBI plot number, located plots of output/nbi_forecast.csv
-#   year, month                   calendar month
-#   n_days                        days of the month with AgERA5 data
-#   complete_month                n_days = number of days in the month
-#   temp_mean_c                   mean of daily mean air temperature at 2 m, °C
-#   temp_max_mean_c               mean of daily maximum air temperature, °C
-#   temp_min_mean_c               mean of daily minimum air temperature, °C
-#   precip_sum_mm                 precipitation, mm
-#   rel_humidity_mean_pct         relative humidity (FAO-56, from vapour pressure), %
-#   vpd_mean_kpa                  vapour pressure deficit (FAO-56), kPa
-#   cloud_cover_mean_pct          total cloud cover, %
-#   solar_radiation_sum_mj_m2     downward shortwave radiation, MJ m-2
-#   longwave_radiation_sum_mj_m2  downward longwave radiation (ERA5-Land), MJ m-2
-#   wind_speed_mean_m_s           wind speed at 10 m, m s-1
-#   pet_sum_mm                    FAO-56 reference evapotranspiration, mm
-#   cmi_sum_mm                    climate moisture index: precipitation − pet, mm
-#   surface_pressure_mean_kpa     surface air pressure (ERA5-Land), kPa
+# Variables: definitions, units and NA rules of every column are in
+# README.md, section "Climate table".
 #
 # Monthly values are computed from unrounded daily values and rounded to
 # 2 decimals. Plots in the same 0.1° cell have identical values.
@@ -41,20 +24,13 @@
 import os
 import sys
 
-from climate_to_forcing_table_helpers import (
-    CLIMATE_DIR,
-    build_climate_table,
-    build_daily_cells,
-    check_climate_table,
-)
-from environment_to_forcing_table_helpers import load_plot_ids, load_plot_locations
-from nbi_to_forecast_table_helpers import assert_no_coordinates
-
-DEFAULT_OUTPUT = "output/nbi_climate.csv"
-
+from climate_checks import check_climate_table
+from climate_table import build_climate_table, build_daily_cells
+from paths import CLIMATE_DIR, CLIMATE_TABLE
+from plot_locations import assert_no_coordinates, load_plot_ids, load_plot_locations
 
 # %% Set-up paths
-output_path = DEFAULT_OUTPUT
+output_path = CLIMATE_TABLE
 climate_dir = CLIMATE_DIR
 
 # Optional: python climate_to_forcing_table.py [output.csv] [climate_dir]

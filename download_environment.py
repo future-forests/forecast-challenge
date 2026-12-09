@@ -40,7 +40,17 @@ import requests
 from rasterio.warp import transform_bounds
 from rasterio.windows import Window
 
-DEFAULT_DIR = Path("data/environment")
+from coordinate_systems import WGS84
+from environment_sources import SOIL_DEPTHS, SOIL_PROPERTIES, SOIL_STATISTIC, aster_tile_name
+from paths import (
+    ASTER_SUBDIR,
+    ENVIRONMENT_DIR,
+    SOILGRIDS_SUBDIR,
+    SOILGRIDS_WRB_LEGEND,
+    SOILGRIDS_WRB_RASTER,
+    aster_tile_file,
+    soilgrids_layer_file,
+)
 
 # West, South, East, North (degrees, WGS84): the Netherlands with a margin.
 BOX = (3.2, 50.7, 7.3, 53.6)
@@ -50,17 +60,15 @@ ASTER_URL = ("https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/"
              "ASTGTM.003/ASTGTMV003_{tile}_dem.tif")
 
 # ---- SoilGrids 2.0 ------------------------------------------------------------
+# Remote layers have the same names as the local files, with .vrt instead of .tif.
 SOILGRIDS_URL = "https://files.isric.org/soilgrids/latest/data"
-SOIL_PROPERTIES = ("clay", "silt", "sand", "phh2o")
-SOIL_DEPTHS = ("0-5cm", "5-15cm", "15-30cm", "30-60cm", "60-100cm", "100-200cm")
-SOIL_STATISTIC = "mean"
 
 
 # ---- ASTER ------------------------------------------------------------------
 def aster_tiles(box=BOX):
     """Names of the 1° ASTER tiles overlapping the box, e.g. N52E005."""
     w, s, e, n = box
-    return [f"{'N' if la >= 0 else 'S'}{abs(la):02d}{'E' if lo >= 0 else 'W'}{abs(lo):03d}"
+    return [aster_tile_name(la, lo)
             for la in range(int(np.floor(s)), int(np.ceil(n)))
             for lo in range(int(np.floor(w)), int(np.ceil(e)))]
 
@@ -75,11 +83,11 @@ def earthdata_session():
 
 
 def download_aster(out_dir, box=BOX):
-    out_dir = Path(out_dir) / "aster_gdem_v3"
+    out_dir = Path(out_dir) / ASTER_SUBDIR
     out_dir.mkdir(parents=True, exist_ok=True)
     session = earthdata_session()
     for tile in aster_tiles(box):
-        target = out_dir / f"ASTGTMV003_{tile}_dem.tif"
+        target = aster_tile_file(out_dir, tile)
         if target.exists():
             continue
         r = session.get(ASTER_URL.format(tile=tile), stream=True, timeout=300)
@@ -102,7 +110,7 @@ def download_aster(out_dir, box=BOX):
 def cut_vrt(url, target, box=BOX):
     """Cut a global (remote) raster to the box on its own grid and write a GeoTIFF."""
     with rasterio.open(f"/vsicurl/{url}") as src:
-        w, s, e, n = transform_bounds("EPSG:4326", src.crs, *box, densify_pts=21)
+        w, s, e, n = transform_bounds(WGS84, src.crs, *box, densify_pts=21)
         inv = ~src.transform
         cols, rows = zip(*(inv * xy for xy in ((w, n), (e, n), (w, s), (e, s))))
         # gdal_translate -projwin convention: offset floored, size rounded
@@ -126,19 +134,18 @@ def cut_vrt(url, target, box=BOX):
 
 
 def download_soilgrids(out_dir, box=BOX):
-    out_dir = Path(out_dir) / "soilgrids"
+    out_dir = Path(out_dir) / SOILGRIDS_SUBDIR
     for prop in SOIL_PROPERTIES:
         for depth in SOIL_DEPTHS:
-            name = f"{prop}_{depth}_{SOIL_STATISTIC}"
-            target = out_dir / prop / f"{name}.tif"
+            target = soilgrids_layer_file(out_dir, prop, depth, SOIL_STATISTIC)
             if not target.exists():
-                cut_vrt(f"{SOILGRIDS_URL}/{prop}/{name}.vrt", target, box)
-    target = out_dir / "wrb" / "MostProbable.tif"
+                cut_vrt(f"{SOILGRIDS_URL}/{prop}/{target.stem}.vrt", target, box)
+    target = out_dir / SOILGRIDS_WRB_RASTER
     if not target.exists():
-        cut_vrt(f"{SOILGRIDS_URL}/wrb/MostProbable.vrt", target, box)
-    legend = out_dir / "wrb" / "MostProbable.rat.json"
+        cut_vrt(f"{SOILGRIDS_URL}/{SOILGRIDS_WRB_RASTER.removesuffix('.tif')}.vrt", target, box)
+    legend = out_dir / SOILGRIDS_WRB_LEGEND
     if not legend.exists():
-        r = requests.get(f"{SOILGRIDS_URL}/wrb/MostProbable.rat.json", timeout=60)
+        r = requests.get(f"{SOILGRIDS_URL}/{SOILGRIDS_WRB_LEGEND}", timeout=60)
         r.raise_for_status()
         legend.write_bytes(r.content)
         print(f"  {legend.name}")
@@ -147,7 +154,7 @@ def download_soilgrids(out_dir, box=BOX):
 # %% (In Jupyter debug, don't run this cell)
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Download ASTER GDEM v3 and SoilGrids 2.0 for the Netherlands.")
-    parser.add_argument("--dir", default=str(DEFAULT_DIR), help=f"output folder (default {DEFAULT_DIR})")
+    parser.add_argument("--dir", default=str(ENVIRONMENT_DIR), help=f"output folder (default {ENVIRONMENT_DIR})")
     parser.add_argument("--only", choices=("aster", "soilgrids"), help="download one dataset only")
     args = parser.parse_args(argv)
     if args.only in (None, "soilgrids"):
