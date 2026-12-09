@@ -1,6 +1,6 @@
 # Missing data in the NBI6 + NBI7 forecast table
 
-This folder explains why some plots, rows and values are missing from the inventory table `nbi_forecast.csv`. The analysis scripts are not published; only the results are kept here.
+This folder explains why some plots, rows and values are missing from the inventory table `nbi_forecast.csv`.
 
 | File | Content |
 |------|---------|
@@ -64,4 +64,4 @@ Of the 1,413 permanent plots, 1,355 are in the table for both surveys. The other
 
 ## 6. Data source mix-up (fixed)
 
-Before 2026-11-25, the NBI6 tree input of the code (`data/NBI6_boomgegevens.csv`) held the **MFV** (2001–2005) tree table, not NBI6: 99.997% of rows match `data_MFV_boomgegevens` in the Access database. As a result, earlier "NBI6 → NBI7" growth and recruitment were actually MFV → NBI7. `data/NBI6_boomgegevens.csv` is now exported from `data_NBI6_boomgegevens` (`mdb-export`).
+Before 2026-11-25, the NBI6 tree input of the code (`dev/data/NBI6_boomgegevens.csv`) held the **MFV** (2001–2005) tree table, not NBI6: 99.997% of rows match `data_MFV_boomgegevens` in the Access database. As a result, earlier "NBI6 → NBI7" growth and recruitment were actually MFV → NBI7. `dev/data/NBI6_boomgegevens.csv` is now exported from `data_NBI6_boomgegevens` (`mdb-export`).

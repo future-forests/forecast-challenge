@@ -1,0 +1,64 @@
+species_code,scientific_name,dutch_name,type
+AA,Abies alba,Abies alba,conifer
+AB,"Populus alba, Populus canescens",Abeel,broadleaf
+AC,Robinia pseudoacacia,Acacia,broadleaf
+AE,Quercus rubra,Amerikaanse eik,broadleaf
+AG,Abies grandis,Abies grandis,conifer
+AV,Prunus serotina,Amerikaanse vogelkers,broadleaf
+BE,Betula,Berk,broadleaf
+BU,Fagus sylvatica,Beuk,broadleaf
+BW,Salix caprea,Boswilg,broadleaf
+CD,Pinus nigra var. maritima,Corsicaanse den,conifer
+CH,Chamaecyparis lawsoniana,Chamaecyparis,conifer
+DG,Pseudotsuga menziesii,Douglas,conifer
+DK,Amelanchier lamarckii,Drent Krent,broadleaf
+ED,Acer,Esdoorn,broadleaf
+EI,"Quercus robur, Quercus petraea",Inlandse eik,broadleaf
+EL,Larix decidua,Europese lariks,conifer
+ES,Fraxinus excelsior,Es,broadleaf
+FS,Picea abies,Fijnspar,conifer
+GD,Pinus sylvestris,Grove den,conifer
+GE,Alnus incana,Grauwe els,broadleaf
+GW,Salix cinerea,Grauwe wilg,broadleaf
+HB,Carpinus betulus,Haagbeuk,broadleaf
+HU,Ilex aquifolium,Hulst,broadleaf
+HZ,Corylus avellana,Hazelaar,broadleaf
+IE,Ulmus,Iep,broadleaf
+IL,Other indigenous broadleaves,Inheems loofhout,broadleaf
+JE,Juniperus communis,Jeneverbes,conifer
+JL,Larix kaempferi,Japanse lariks,conifer
+KM,Euonymus europaeus,Kardinaalsmuts,broadleaf
+KN,Cornus mas,Kornoelje,broadleaf
+LB,Sorbus aucuparia,Lijsterbes,broadleaf
+LG,Ligustrum vulgare,Liguster,broadleaf
+LI,Other broadleaves,Linde etc,broadleaf
+MD,Crataegus monogyna,Meidoorn,broadleaf
+NE,Acer platanoides,Noorse esdoorn,broadleaf
+NO,Other conifers,Overig naald,conifer
+OD,Pinus nigra var. Nigra,Oostenrijkse den,conifer
+OE,Other Acer,Esdoorn overig,broadleaf
+OS,Picea omorika,Omorika spar,conifer
+OW,Salix aurita,Geoorde wilg,broadleaf
+PC,Pinus contorta,Pinus contorta,conifer
+PK,Aesculus hippocastanum,Paardekastanje,broadleaf
+PL,Platanus,Plataan,broadleaf
+PO,Populus,Populier,broadleaf
+RP,Populus tremula,Trilpopulier,broadleaf
+SA,Acer campestre,Spaanse aak,broadleaf
+SD,Prunus spinosa,Sleedoorn,broadleaf
+SO,Other Picea,Overigspar,conifer
+SS,Picea sitchensis,Sitkaspar,conifer
+SW,Salix alba,Schietwilg,broadleaf
+TH,Thuja plicata,Thuja,conifer
+TK,Castanea sativa,Tamme kastanje,broadleaf
+TS,Tsuga heterophylla,Tsuga,conifer
+TX,Taxus baccata,Taxus,conifer
+UL,Other exotic broadleaves,Uitheems loofhout,broadleaf
+VB,Rhamnus frangula,Vuilboom,broadleaf
+VK,Prunus padus,Vogelkers,broadleaf
+VL,Sambucus nigra,Vlier,broadleaf
+WD,Pinus strobus,Weymouth den,conifer
+WI,Salix,Wilg,broadleaf
+ZD,Pinus pinaster,Zeeden,conifer
+ZE,Alnus glutinosa,Zwarte els,broadleaf
+ZK,Prunus avium,Zoete kers,broadleaf

@@ -1,237 +1,78 @@
-# Forecast challenge: Netherlands pilot (NBI)
+# Future Forests Forecast Challenge
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24829107.svg)](https://doi.org/10.5281/zenodo.24829107)
 
-This repository builds the input tables of the **Netherlands pilot** of the Future Forests Forecast Challenge based on National Forest Inventory (NFI) data. Modelling groups initialise forest growth models with the Dutch National Forest Inventory (Nederlandse Bosinventarisatie: **NBI6**, 2012–2013, and **NBI7**, 2017–2021) and predict the forest state at **NBI8**, expected by end of April 2027.
+The Future Forests Forecast Challenge tests forest-growth models on data they have not seen. Modelling groups forecast the next cycle of a National Forest Inventory (NFI) **before** its data are released, and the forecasts are scored against the new measurements.
 
-**The tables are published on Zenodo: [doi:10.5281/zenodo.24829107](https://doi.org/10.5281/zenodo.24829107).** Challenge participants only need the Zenodo files. This README explains how to rebuild them from the original sources, and documents their columns and methods.
+## Dutch Pilot
 
-| File | Rows (Zenodo) | Content |
-|------|--------------:|---------|
-| `nbi_forecast.csv` | 21,030 | inventory table, one row per plot × survey × species (3,442 plots) |
-| `nbi_environment.csv` | 3,442 | static terrain and soil forcings, one row per plot |
-| `nbi_climate.csv` | 1,938,398 | monthly climate, one row per plot × month (3,377 plots, January 1979 – October 2026) |
+The pilot, launching in December 2026, uses the Dutch NFI (Nederlandse Bosinventarisatie, NBI): about 3,000 forest plots with measurements from NBI-6 and NBI-7. Participants predict plot-level forest attributes at the target cycle (NBI-8), starting from the reference cycle (NBI-7) and any drivers observable before the reference-cycle date. Submissions are scored when NBI-8 is released.
 
-The tables join on `plot_id`. Plot locations are confidential: plots are located only by their INSPIRE 1 km cell, and all forcings are computed for that cell, never at the exact plot location.
+The challenge will later be extended to the NFIs of other countries.
 
-## Reproduce the tables
+## 1. Register
 
-Requires [uv](https://docs.astral.sh/uv/) (it installs Python ≥ 3.12 and the locked dependencies).
+**[TBD]**
 
-```bash
-uv sync
+## 2. What you receive
 
-# 1. Download the forcing inputs (once; see Inputs for the logins)
-uv run python download_environment.py          # ASTER GDEM + SoilGrids → data/environment/ (about 200 MB)
-uv run python download_climate.py              # AgERA5 + ERA5-Land → data/environment/climate/ (about 5 GB, half a day)
+The data are on Zenodo: [doi:10.5281/zenodo.24829107](https://doi.org/10.5281/zenodo.24829107) (CC BY 4.0). There are three tables, joined on `plot_id`. The archive README defines every column and unit.
 
-# 2. Build the tables
-uv run python nbi_to_forecast_table.py         # → output/nbi_forecast.csv (seconds)
-uv run python environment_to_forcing_table.py  # → output/nbi_environment.csv (about 1 min)
-uv run python climate_to_forcing_table.py      # → output/nbi_climate.csv (about 2 min, about 4 GB of memory)
-```
+| Table | One row per | Content |
+|-------|-------------|---------|
+| Inventory (`nbi_forecast.csv`) | plot × survey × species | Surveys NBI6 (2012–2013) and NBI7 (2017–2021). Stem numbers, DBH (min, mean, max), basal area and volume growth, standardised to a common 0.1257 ha patch. On permanent plots: DBH growth, recruitment, harvest and mortality between NBI6 and NBI7. |
+| Environment (`nbi_environment.csv`)(*) | plot | Elevation and slope (ASTER GDEM); WRB soil group, and clay, silt, sand and pH at six depths (SoilGrids). |
+| Climate (`nbi_climate.csv`) | plot × month | January 1979 – October 2026. Mean, minimum and maximum temperature, precipitation, relative humidity, vapour pressure deficit, cloud cover, shortwave and longwave radiation, wind speed, reference evapotranspiration, climate moisture index, surface pressure (AgERA5, ERA5-Land). |
 
-The environment and climate tables need the forecast table (for the plot ids) and the confidential plot coordinates (see [Inputs](#inputs)).
+(*) Plot coordinates are not shared, for privacy and legal reasons. Instead, we provide environmental data computed on the INSPIRE grid (`inspire_1km_cell`, ETRS89-LAEA) for each plot.
 
-**What to expect.** The forecast table depends only on the files in `data/`. A later download changes the forcing tables in three ways:
+Need another variable? Write an issue or send us an e-mail, and we will compute it for all plots.
 
-- the climate table gets the newer months;
-- the last ERA5-Land month on Zenodo (October 2026) was preliminary and may be revised;
-- SoilGrids is downloaded from `latest`, so a new SoilGrids release changes the soil columns.
+## 3. Generate predictions
 
-`output/` is not stored in git.
+- **Any approach:** process-based, statistical, machine learning, hybrid.
+- **Any subset** of the 3,090 plots is accepted; all plots are encouraged.
+- **Provide a distribution** (ensemble) or **a single value**. A single value is taken as the mean of a distribution. The spread assumed around it will be determined later.
 
-| File | Role |
-|------|------|
-| `nbi_to_forecast_table.py` | Inventory table: load, build, check, write |
-| `nbi_inventory.py` | NBI6 / NBI7 constants, column lists, plot-id parsing, loaders |
-| `forecast_table.py` | Plot-size standardisation, state and dynamics aggregation, table assembly |
-| `forecast_checks.py`, `check_figures.py` | Checks and distribution figures of the inventory table |
-| `download_environment.py` | Download ASTER GDEM v3 tiles and SoilGrids 2.0 layers for a box around the Netherlands |
-| `environment_to_forcing_table.py` | Environmental forcing table |
-| `environment_sources.py` | Terrain and soil settings, column lists, input files |
-| `environment_table.py` | Raster sampling, cell means of elevation, slope and soil |
-| `environment_checks.py` | Checks of the environmental table |
-| `download_climate.py` | Download daily AgERA5 v2.0 and monthly ERA5-Land for the box from the Copernicus Climate Data Store |
-| `climate_to_forcing_table.py` | Monthly climate table |
-| `climate_sources.py` | AgERA5 / ERA5-Land variables (requests and units), column lists, readers |
-| `climate_table.py` | Plot → climate cell, derived variables, monthly aggregation |
-| `climate_checks.py` | Checks of the climate table |
-| `paths.py` | Every file and directory path |
-| `coordinate_systems.py` | CRS codes and transformations, INSPIRE 1 km cell codes |
-| `plot_locations.py` | Plot ids, confidential coordinates → INSPIRE 1 km cell, check that no coordinate is written |
-| `tests/` | pytest tests (see [Tests](#tests)) |
-| `zenodo/` | README and licence packed with the tables for Zenodo (see [Releasing on Zenodo](#releasing-on-zenodo)) |
+## 4. File format
 
-### Tests
+Submit one pair of files per model. You may submit several models. The `model_id` has three characters (e.g. `IL1`).
+
+| File | Content |
+|------|---------|
+| `<model_id>.csv.gz` | Predictions in **long format** (not wide like `nbi_forecast.csv`), with the columns `plot_id`, `species_code`, `year`, `variable`, `member`, `prediction` |
+| `<model_id>_description.txt` | The model; how it was initialised; how the members were generated (which sources of uncertainty they cover); **a mapping from your species to the species codes of the output** |
+
+- **Plots:** the 3,090 plots with NBI7 rows in `nbi_forecast.csv`.
+- **Species:** `species_code` is the NBI species code, as in `nbi_forecast.csv`: 63 codes, listed with their scientific and Dutch names in [`species_codes.csv`](species_codes.csv) (from the NBI table `lookup_NBI7_Boomsoort`).
+- **Years:** every year 2022–2026.
+- **Variables** (names and units as in `nbi_forecast.csv`): `n_stems_patch`, `basal_area_m2_ha`, `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm`, `volume_growth_m3_ha_yr`, `dbh_growth_min_cm`, `dbh_growth_mean_cm`, `dbh_growth_max_cm`, `recruitment_stems_ha`, `mortality_stems_patch`, `harvest_stems_patch`.
+- **Uncertainty:** an ensemble of N runs. Each member is one complete run. `member` runs from 1 to N (use 1 if you give a single value).
+
+[`example_submission/`](example_submission/) holds two complete synthetic examples, with invented plots and values: `AB1` (an ensemble of 5 members) and `CD2` (a single value). You can check your files with [`dev/check_submission.py`](dev/check_submission.py) (but this is not mandatory):
 
 ```bash
-uv run pytest      # about 3 s
+cd dev && uv run python check_submission.py /path/to/<model_id>.csv.gz
 ```
 
-The tests use small hand-made inputs and a sample of 15 plots from the NBI tables (`tests/data/`). They need neither the confidential coordinates nor the downloaded forcing inputs. `tests/test_end_to_end.py` checks that the inventory table is byte-identical to its reference (see `tests/data/README.md`). The environment and climate tables can only be compared by hand, by someone who holds their inputs: re-run them and compare with the previous files.
+## 5. Scoring
 
-## Inputs
+**[TBD]**
 
-### NBI tables (in the repository)
+## Support
 
-| File | Source table in the public NBI7 Access database (version July 2024) |
-|------|------|
-| `data/NBI6_boomgegevens.csv` | `data_NBI6_boomgegevens` (exported with `mdb-export`) |
-| `data/NBI6_plotmetingen.csv` | `data_NBI6_plotmetingen` |
-| `data/NBI7_boomgegevens.csv` | `data_NBI7_boomgegevens` (English column names) |
-| `data/NBI7_plotmetingen.csv` | `data_NBI7_plotmetingen` (English column names) |
-| `data/NBI6_NBI7_permanent.csv` | `data_permanent_NBI6_NBI7` (permanent plots NBI6 → NBI7) |
+- **Technical questions** (data, file format, submission checker): open an [issue on this repository](https://github.com/future-forests/forecast-challenge/issues/new/choose)
+- **Anything else:** email both `adrien.damseaux@futureforests.uni-freiburg.de` and `marta.wenta@futureforests.uni-freiburg.de`.
 
-Source: Stichting Probos, public NBI databases.
+A participant workshop is planned for late 2027.
 
-### Plot coordinates (confidential, not in the repository)
+## This repository
 
-The environment and climate scripts read `data/NBI7_coordinates.xlsx`: sheet `plotdata`, columns `plotnummer`, `x`, `y` in RD New (EPSG:28992). The coordinates are not public and must be obtained from the NBI data holders.
+| Folder or file | For | Content |
+|--------|-----|---------|
+| [`species_codes.csv`](species_codes.csv) | participants | The 63 NBI species codes with scientific name, Dutch name and type |
+| [`example_submission/`](example_submission/) | participants | Two synthetic example submissions |
+| [`missing_data/`](missing_data/) | participants | Why plots, rows and values are missing from the tables |
+| [`dev/`](dev/) | developers | The code that builds the Zenodo tables from the original sources, the submission checker, tests, and the decisions behind the tables ([`dev/README.md`](dev/README.md)). Participants do not need it. |
 
-### Terrain and soil (downloaded)
-
-`download_environment.py` downloads into `data/environment/` (gitignored). It requests a fixed box around the Netherlands (3.2–7.3° E, 50.7–53.6° N), never plot locations. Existing files are skipped.
-
-| Folder | Dataset | Access |
-|--------|---------|--------|
-| `aster_gdem_v3/` | ASTER GDEM v3, the 1° tiles `ASTGTMV003_<tile>_dem.tif` of the box (N50–N53 × E003–E007; tiles over sea do not exist) | free NASA Earthdata login, [LP DAAC ASTGTM v003](https://lpdaac.usgs.gov/products/astgtmv003/) |
-| `soilgrids/<prop>/<prop>_<depth>_mean.tif` | SoilGrids 2.0 `clay`, `silt`, `sand`, `phh2o`, six depths, cut from the global VRT to the box on its own 250 m grid | open, [files.isric.org/soilgrids/latest/data](https://files.isric.org/soilgrids/latest/data/) |
-| `soilgrids/wrb/MostProbable.tif` + `MostProbable.rat.json` | SoilGrids 2.0 WRB most probable class and its legend | same |
-
-**Earthdata login** (ASTER only). Put it in `~/.netrc` (`machine urs.earthdata.nasa.gov login <user> password <password>`, then `chmod 600 ~/.netrc`), or set a token from your Earthdata profile in the environment variable `EARTHDATA_TOKEN`. Use `--only aster` or `--only soilgrids` to download one dataset.
-
-### Climate (downloaded)
-
-`download_climate.py` downloads from the Copernicus Climate Data Store (CDS) into `data/environment/climate/` (gitignored). It requests the box 50.5–54.0° N, 3.0–7.5° E, never plot locations.
-
-| Folder | Dataset | Request |
-|--------|---------|---------|
-| `agera5/` | AgERA5 v2.0 (`sis-agrometeorological-indicators`), daily | one zip per variable and year: `2m_temperature` (24-hour mean, maximum, minimum), `precipitation_flux`, `reference_evapotranspiration`, `solar_radiation_flux`, `vapour_pressure` (24-hour mean), `cloud_cover` (24-hour mean), `10m_wind_speed` (24-hour mean) |
-| `era5_land_monthly/` | ERA5-Land monthly means (`reanalysis-era5-land-monthly-means`) | one NetCDF per variable for the whole period: `era5land_monthly_sp.nc` (`surface_pressure`, `monthly_averaged_reanalysis`) and `era5land_monthly_strd.nc` (`surface_thermal_radiation_downwards`, `monthly_averaged_reanalysis_by_hour_of_day` at 00:00) |
-
-**CDS login.** Create a free CDS account and put the API url and key in `~/.cdsapirc` ([instructions](https://cds.climate.copernicus.eu/how-to-api)).
-
-## Releasing on Zenodo
-
-The Zenodo archive holds the three tables, and the data README and licence in `zenodo/` (written for challenge participants). To build it:
-
-```bash
-rm -rf output/zenodo && mkdir -p output/zenodo/dutch-forecast-challenge-pilot
-cp zenodo/README.md zenodo/LICENSE output/nbi_forecast.csv output/nbi_environment.csv output/nbi_climate.csv \
-   output/zenodo/dutch-forecast-challenge-pilot/
-(cd output/zenodo && zip -r -X dutch-forecast-challenge-pilot.zip dutch-forecast-challenge-pilot -x '*.DS_Store')
-```
-
-## Inventory table
-
-`nbi_forecast.csv` is a long table with one row per **plot × survey × species**. Each plot × species has at most two rows (NBI6, NBI7). A species absent from a survey has no row for that survey (no explicit zero rows). Plot-level values are repeated on each species row.
-
-| Column | Unit | Surveys | Definition |
-|--------|------|---------|------------|
-| `plot_id` | | both | NBI plot number (same id in NBI6 and NBI7) |
-| `survey` | | both | `NBI6` or `NBI7` |
-| `year` | | both | year of the survey date |
-| `permanent` | | both | plot remeasured at the same location with trees re-identified (`data/NBI6_NBI7_permanent.csv`) |
-| `species_code` | | both | NBI species code (`lookup_NBI7_Boomsoort`) |
-| `plot_area_ha` | ha | both | forested area of the plot circle |
-| `n_stems_patch` | stems per 0.1257 ha | both | living stems on the reference patch (see below) |
-| `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm` | cm | both | DBH of living stems; mean over the patch stems |
-| `basal_area_m2_ha` | m²/ha | both | basal area of living stems |
-| `volume_growth_m3_ha_yr` | m³/ha/yr | both | official plot volume increment (NBI6 `Bijgroei_volume_m3_ha_jaar`, NBI7 `volume_growth_m3_ha_yr`) |
-| `dbh_growth_min_cm`, `_mean_cm`, `_max_cm` | cm over the interval | NBI7 | survivors: DBH(NBI7) − DBH(NBI6) |
-| `recruitment_stems_ha` | stems/ha over the interval | NBI7 | new trees ≥ 5 cm inside the smaller of the two circles |
-| `harvest_stems_patch` | stems per 0.1257 ha | NBI7 | NBI6-living trees harvested by NBI7 (fate codes 1, 11) |
-| `mortality_stems_patch` | stems per 0.1257 ha | NBI7 | NBI6-living trees dead by NBI7: removed (fate codes 2, 3, 8, 9) or standing dead (NBI7 tree class 5). Broken stem (6), lying stem (7) and lying pieces (8) are not counted |
-
-**Living trees:** NBI6 tree class 1–3, NBI7 class 1–4 (class 4 is "dead" in NBI6 but "suppressed" in NBI7), DBH ≥ 5 cm.
-
-**Dynamic variables** (the last four groups) are computed only on NBI7 rows of permanent plots. They are **NA, never 0, on all NBI6 rows** and on non-permanent plots, where trees cannot be re-identified.
-
-**Plot-size standardisation.** NBI tree plots are circles of 5–20 m radius, chosen in the field so that about 20 trees ≥ 5 cm fall inside. At stand edges only the forested part counts. Raw counts per plot are therefore not comparable. Every plot is put on one reference patch of **0.1257 ha** (the 20 m circle). Each tallied tree becomes `round(stems_per_ha × 0.1257)` identical copies, where `stems_per_ha` = 10,000 / plot area in m² (NBI7 `stems_per_ha`, NBI6 `NstamHA`). Rounding uses the largest-remainder method within each plot × species, so Σ copies = round(Σ stems_per_ha × 0.1257) and the plot totals stay unbiased at every radius: the table reproduces the official plot basal area with median ratio 1.000. Trees tallied outside the current circle (`stems_per_ha` = 0) get 0 copies. Harvest and mortality use the tree's NBI6 weight.
-
-**Recruitment** uses only new trees inside the smaller of the NBI6 and NBI7 circles, divided by that circle's area × the NBI7 forest share. This way a circle that grew does not turn existing trees into recruits. Ingrowth is not back-modelled.
-
-**Missing data.** See [`missing_data/README.md`](missing_data/README.md) for why plots, rows and values are missing (not measured, not revisited, not forest, replacement plot ids, non-permanent plots).
-
-## Environmental table
-
-`nbi_environment.csv` holds the static forcings: **one row per plot**, for every `plot_id` of the inventory table. Every forcing is a mean over the INSPIRE 1 km cell that holds the plot.
-
-| Column | Unit | Source | Definition |
-|--------|------|--------|------------|
-| `plot_id` | | | NBI plot number (all plots of `nbi_forecast.csv`) |
-| `location_plot_id` | | | plot whose location was used: `plot_id` itself, or for an NBI6 plot id without NBI7 coordinates its NBI7 replacement plot (id ≥ 91000, `plot_number_old`), set up at the same location. NA when no location is known: all forcings are then NA |
-| `inspire_1km_cell` | | INSPIRE grid | 1 km cell holding the plot, EEA reference grid code `1km E<x> N<y>` written without spaces, e.g. `1kmE3960N3200`: lower-left corner in km, ETRS89-LAEA (EPSG:3035) |
-| `elevation_m` | m | ASTER GDEM v3 | mean elevation over the 1 km cell, 1 m |
-| `slope_deg` | ° | ASTER GDEM v3 | mean over the 1 km cell of the Horn (1981) 3 × 3 slope (30 m spacing), 0.1° |
-| `soil_wrb_group` | | SoilGrids 2.0 | most frequent most-probable WRB (2006) reference soil group in the 1 km cell |
-| `clay_<d>_pct`, `silt_<d>_pct`, `sand_<d>_pct` | % | SoilGrids 2.0 | mean prediction, fine earth fraction (< 2 mm), mean over the 1 km cell, 0.1 % |
-| `ph_h2o_<d>` | pH | SoilGrids 2.0 | mean prediction, pH in water, mean over the 1 km cell, 0.1 |
-
-`<d>` is one of the six SoilGrids depths: `0_5cm`, `5_15cm`, `15_30cm`, `30_60cm`, `60_100cm`, `100_200cm`.
-
-**Cell means.** Each 1 km cell is covered by a regular grid of points, and the forcing is the mean over the points:
-
-- **Terrain:** 33 × 33 points about 30 m apart, close to the ASTER resolution. Elevation is bilinear at each point. Slope uses Horn's 3 × 3 stencil at each point, with neighbours 30 m away along true north and east. ASTER voids are skipped.
-- **Soil:** 20 × 20 points 50 m apart. Each point takes the 250 m SoilGrids cell it falls in, so each SoilGrids cell counts in proportion to its overlap with the 1 km cell. Points without data (water, built-up area) are skipped. The WRB group is the most frequent class (ties go to the lowest class number). A soil value is NA only when no point in the 1 km cell has data for that layer.
-
-Plots in the same 1 km cell have identical values: 3,377 located plots lie in 3,242 cells. Aspect is not provided, because the aspect of a 1 km cell in the Netherlands carries almost no information. Values are rounded as listed above.
-
-## Climate table
-
-`nbi_climate.csv` holds the monthly climate: **one row per plot × year × month**, from January 1979 to the latest month available, for every plot of the inventory table with a known location (the same locations as `nbi_environment.csv`, see `location_plot_id`). Plots without a location have no rows.
-
-| Column | Unit | Source | Definition |
-|--------|------|--------|------------|
-| `plot_id` | | | NBI plot number |
-| `year`, `month` | | | calendar month |
-| `n_days` | days | | days of the month with AgERA5 data |
-| `complete_month` | | | `True` when `n_days` equals the number of days in the month |
-| `temp_mean_c` | °C | AgERA5 | mean of the daily mean air temperature at 2 m |
-| `temp_max_mean_c` | °C | AgERA5 | mean of the daily maximum air temperature at 2 m |
-| `temp_min_mean_c` | °C | AgERA5 | mean of the daily minimum air temperature at 2 m |
-| `precip_sum_mm` | mm | AgERA5 | monthly total precipitation |
-| `rel_humidity_mean_pct` | % | AgERA5, derived | mean daily relative humidity, 100 · e_a / e_s, at most 100 |
-| `vpd_mean_kpa` | kPa | AgERA5, derived | mean daily vapour pressure deficit, e_s − e_a, at least 0 |
-| `cloud_cover_mean_pct` | % | AgERA5 | mean daily total cloud cover |
-| `solar_radiation_sum_mj_m2` | MJ/m² | AgERA5 | monthly total downward shortwave radiation at the surface |
-| `longwave_radiation_sum_mj_m2` | MJ/m² | ERA5-Land | monthly total downward longwave radiation at the surface |
-| `wind_speed_mean_m_s` | m/s | AgERA5 | mean daily wind speed at 10 m |
-| `pet_sum_mm` | mm | AgERA5 | monthly total FAO-56 Penman-Monteith reference evapotranspiration |
-| `cmi_sum_mm` | mm | AgERA5, derived | climate moisture index, `precip_sum_mm` − `pet_sum_mm` |
-| `surface_pressure_mean_kpa` | kPa | ERA5-Land | monthly mean surface air pressure |
-
-**Monthly values.** AgERA5 is daily and is aggregated to months here: fluxes are summed over the days (precipitation, shortwave radiation, evapotranspiration, climate moisture index), and state variables are averaged (temperature, humidity, vapour pressure deficit, cloud cover, wind). Monthly maximum and minimum temperature are the means of the daily maxima and minima. ERA5-Land is used as monthly means: surface pressure as is, and longwave radiation as the monthly mean of the daily total multiplied by n_days. Longwave radiation is taken from the by-hour-of-day product at 00:00 UTC, because the monthly averaged product is wrong for accumulated variables from September 2022 to February 2024 (known issue). All values are rounded to 2 decimals.
-
-**Last month.** The table ends at the last month that has both AgERA5 days and an ERA5-Land monthly mean. ERA5-Land publishes a month only after it has ended, so the latest AgERA5 month is often left out; each run prints which months are left out. The latest ERA5-Land month can be preliminary (`expver` 0005); each run prints it. A month with fewer AgERA5 days than the calendar month has `complete_month = False`. Its sums cover only `n_days` days and are not scaled up.
-
-**Cells.** AgERA5 and ERA5-Land share one grid of 0.1° cells (about 11 km north–south × 7 km east–west). Each plot is placed at the centre of its INSPIRE 1 km cell, never at its exact location. It takes the nearest climate cell that has AgERA5 data on every day, which is the cell that centre lies in. Plots in the same cell have identical values: 3,377 plots lie in 442 cells. ERA5-Land has no data for 33 of these cells, on the coast and the Wadden Islands. Their 93 plots take pressure and longwave radiation from the nearest ERA5-Land point that has data, up to 29 km away. When two points are equally near, the southern one is used, then the western one.
-
-**Days.** AgERA5 days are local-time days, as AgERA5 defines them. ERA5-Land monthly means use UTC: the daily longwave total is the 00:00 → 24:00 UTC accumulation.
-
-**Derived variables** follow FAO-56 (Allen et al. 1998, eq. 11–12). They use AgERA5's daily mean vapour pressure e_a and the saturation vapour pressure e_s = [e°(T_max) + e°(T_min)] / 2, with e°(T) = 0.6108 · exp(17.27 T / (T + 237.3)) kPa. Relative humidity and vapour pressure deficit are computed per day, then averaged.
-
-**No noise.** The values are exact AgERA5 and ERA5-Land values. Anyone can therefore match a plot's series to its public 0.1° cell (about 11 × 7 km). This is coarser than the 1 km cell that is published anyway.
-
-## Citation and sources
-
-Please cite the Zenodo record, [doi:10.5281/zenodo.24829107](https://doi.org/10.5281/zenodo.24829107) (the record page gives the full citation). Cite the sources as well:
-
-- **NBI:** Schelhaas et al. (2022), *Zevende Nederlandse Bosinventarisatie*, WOt-rapport 142.
-- **AgERA5:** Boogaard et al. (2020), *Agrometeorological indicators from 1979 to present derived from reanalysis*, Copernicus Climate Change Service (C3S) Climate Data Store, doi:10.24381/cds.6c68c9bb (CC BY 4.0).
-- **ERA5-Land:** Muñoz Sabater (2019), *ERA5-Land monthly averaged data from 1950 to present*, C3S Climate Data Store, doi:10.24381/cds.68d2bb30 (CC BY 4.0). Contains modified Copernicus Climate Change Service information (2026).
-- **ASTER GDEM:** NASA/METI/AIST/Japan Spacesystems and U.S./Japan ASTER Science Team (2019), *ASTER Global Digital Elevation Model V003*, doi:10.5067/ASTER/ASTGTM.003.
-- **SoilGrids:** Poggio et al. (2021), *SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty*, SOIL 7, 217–240, doi:10.5194/soil-7-217-2021 (CC BY 4.0).
-- **INSPIRE grid:** Directive 2007/2/EC of the European Parliament and of the Council establishing an Infrastructure for Spatial Information in the European Community (INSPIRE). Mauri, Strona & San-Miguel-Ayanz (2017), *EU-Forest, a high-resolution tree occurrence dataset for Europe*, Scientific Data 4, 160123, doi:10.1038/sdata.2016.123.
-- **FAO-56:** Allen et al. (1998), *Crop evapotranspiration*, FAO Irrigation and Drainage Paper 56.
-
-## Licence
-
-- **Code:** MIT ([`LICENSE`](LICENSE)), following the open-licence recommendation of the University of Freiburg's Open Science Policy.
-- **Output tables** (Zenodo): CC BY 4.0 ([`zenodo/LICENSE`](zenodo/LICENSE)).
-- **NBI tables in `data/`:** third-party data of Stichting Probos, not covered by either licence; their terms are in `data/NBI6_README.md` and `data/NBI7_README.md`.
-
-## Use of a large language model
-
-From 2026-11-25 on, changes to this repository are made with the help of an LLM. All prompts are recorded in [`LLM_PROMPTS.md`](LLM_PROMPTS.md). Every change is reviewed by the author before it is committed.
+Code: MIT ([`LICENSE`](LICENSE)). Tables on Zenodo: CC BY 4.0.

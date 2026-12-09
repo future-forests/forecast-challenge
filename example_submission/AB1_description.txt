@@ -1,0 +1,54 @@
+AB1: model description
+======================
+
+SYNTHETIC EXAMPLE. AB1 is not a real model: the plot ids (10234, 20481, 30517,
+40968) are invented and do not exist in the NBI, and every value in AB1.csv.gz
+was generated to show the file format. Do not use these numbers.
+
+Model
+-----
+AB1 is an individual-tree forest growth model with an annual time step.
+Diameter growth depends on tree size, competition (basal area of larger trees)
+and climate (growing-season temperature and climatic water balance). Each tree
+dies with an annual probability that increases with competition. No harvest is
+simulated.
+
+Submitted variables: n_stems_patch, basal_area_m2_ha, dbh_mean_cm,
+mortality_stems_patch (stems living at NBI7 that died between the NBI7 survey
+and the given year), for 4 plots, 3 species and every year 2022-2026.
+
+Initialisation
+--------------
+Each plot starts at its NBI7 survey year, from its NBI7 rows in
+nbi_forecast.csv. For each species, n_stems_patch trees are placed on the
+0.1257 ha patch, with diameters spread between dbh_min_cm and dbh_max_cm so
+that their mean is dbh_mean_cm. Soil texture and pH (0-30 cm) come from
+nbi_environment.csv. The model then runs year by year until 2026.
+
+Climate: nbi_climate.csv up to the NBI7 survey date. For the years after it,
+each member draws whole climate years at random from 1979 to the NBI7 survey
+year, so only drivers observable before the reference-cycle date are used.
+
+Ensemble members
+----------------
+5 members. Each member is one complete run of all plots and years.
+
+Sources of uncertainty covered:
+- growth parameters: one growth multiplier per member, drawn from a normal
+  distribution with mean 1 and standard deviation 0.1;
+- mortality: trees die at random, independently in each member;
+- climate after the NBI7 survey: each member draws its own sequence of
+  climate years.
+
+Not covered: the initial state (all members start from the same NBI7 rows) and
+management (no harvest).
+
+Species mapping
+---------------
+Model species                                        species_code
+Scots pine (Pinus sylvestris)                        GD
+Oak (Quercus robur and Q. petraea, one species)      EI
+European beech (Fagus sylvatica)                     BU
+
+AB1 has no other species: trees of other NBI species are left out, and the
+submission has no rows for them.

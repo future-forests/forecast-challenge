@@ -1,0 +1,42 @@
+CD2: model description
+======================
+
+SYNTHETIC EXAMPLE. CD2 is not a real model: the plot ids (10234, 20481, 30517)
+are invented and do not exist in the NBI, and every value in CD2.csv.gz was
+generated to show the file format. Do not use these numbers.
+
+Model
+-----
+CD2 is a statistical model. For each species, linear regressions predict the
+annual basal-area increment, the annual DBH increment and the annual mortality
+rate from stand basal area, mean DBH and the 1979-2016 climate means of each
+plot (temp_mean_c, cmi_sum_mm from nbi_climate.csv). The regressions are
+fitted on the NBI6 -> NBI7 changes of the permanent plots in nbi_forecast.csv.
+
+Submitted variables: n_stems_patch, basal_area_m2_ha, dbh_mean_cm,
+mortality_stems_patch (stems living at NBI7 that died between the NBI7 survey
+and the given year), for 3 plots (a subset of the plots is allowed), 3 species
+and every year 2022-2026.
+
+Initialisation
+--------------
+Each plot starts from its NBI7 rows in nbi_forecast.csv. The predicted annual
+increments and mortality rates are applied from the NBI7 survey year onwards.
+Only data observed before the NBI7 survey date are used.
+
+Ensemble members
+----------------
+None: one value per row (member = 1), the expected value. Stem counts are
+expected values and can therefore be fractional.
+
+Species mapping
+---------------
+CD2 is fitted separately for each NBI species code, so model species and
+species_code are the same:
+
+Model species                         species_code
+Scots pine (Pinus sylvestris)         GD
+Oak (Quercus robur, Q. petraea)       EI
+European beech (Fagus sylvatica)      BU
+
+Other species are not predicted: the submission has no rows for them.
