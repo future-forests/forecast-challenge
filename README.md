@@ -49,30 +49,30 @@ Submit one pair of files per model. You may submit several models. The `model_id
 - **Variables** (names and units as in `nbi_forecast.csv`): `n_stems_patch`, `basal_area_m2_ha`, `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm`, `volume_growth_m3_ha_yr`, `dbh_growth_min_cm`, `dbh_growth_mean_cm`, `dbh_growth_max_cm`, `recruitment_stems_ha`, `mortality_stems_patch`, `harvest_stems_patch`.
 - **Uncertainty:** an ensemble of N runs. Each member is one complete run. `member` runs from 1 to N (use 1 if you give a single value).
 
-[`example_submission/`](example_submission/) holds two complete synthetic examples, with invented plots and values: `AB1` (an ensemble of 5 members) and `CD2` (a single value). You can check your files with [`dev/check_submission.py`](dev/check_submission.py) (but this is not mandatory):
+[`example_submission/`](example_submission/) holds two complete synthetic examples, with invented plots and values: `AB1` (an ensemble of 5 members) and `CD2` (a single value). You can check your files with [`check_submission.py`](check_submission.py) (but this is not mandatory). It needs Python 3 only; give it one file, or a folder to check every `<model_id>.csv.gz` in it:
 
 ```bash
-cd dev && uv run python check_submission.py /path/to/<model_id>.csv.gz
+python check_submission.py /path/to/<model_id>.csv.gz
+python check_submission.py /path/to/folder/
 ```
 
 ## 5. Scoring
 
-**[TBD]**
+We will implement an initial scoring method next year, which will be the subject of in-depth discussions during our workshop for participants, scheduled for mid-2027. We will keep you updated soon.
 
 ## Support
 
 - **Technical questions** (data, file format, submission checker): open an [issue on this repository](https://github.com/future-forests/forecast-challenge/issues/new/choose)
 - **Anything else:** email both `adrien.damseaux@futureforests.uni-freiburg.de` and `marta.wenta@futureforests.uni-freiburg.de`.
 
-A participant workshop is planned for late 2027.
-
 ## This repository
 
 | Folder or file | For | Content |
 |--------|-----|---------|
+| [`check_submission.py`](check_submission.py) | participants | Checks submission files, or a folder of them, against the format of section 4 (Python 3 only) |
 | [`species_codes.csv`](species_codes.csv) | participants | The 63 NBI species codes with scientific name, Dutch name and type |
 | [`example_submission/`](example_submission/) | participants | Two synthetic example submissions |
 | [`missing_data/`](missing_data/) | participants | Why plots, rows and values are missing from the tables |
-| [`dev/`](dev/) | developers | The code that builds the Zenodo tables from the original sources, the submission checker, tests, and the decisions behind the tables ([`dev/README.md`](dev/README.md)). Participants do not need it. |
+| [`dev/`](dev/) | developers | The code that builds the Zenodo tables from the original sources, tests, and the decisions behind the tables ([`dev/README.md`](dev/README.md)). Participants do not need it. |
 
 Code: MIT ([`LICENSE`](LICENSE)). Tables on Zenodo: CC BY 4.0.

@@ -19,7 +19,6 @@ The scripts you run sit at the top of `dev/`; the code they use is grouped by ta
 | `download_environment.py`, `download_climate.py` | Download terrain, soil and climate for a box around the Netherlands |
 | `nbi_to_forecast_table.py` | Inventory table: load, build, check, write |
 | `environment_to_forcing_table.py`, `climate_to_forcing_table.py` | Environment and climate tables |
-| `check_submission.py` | Check a submission against the format of the root README |
 
 | Code (imported by the scripts) | Role |
 |------|------|
@@ -70,12 +69,15 @@ The tests use small hand-made inputs and a sample of 15 NBI plots (`tests/data/`
 
 ## Check a submission
 
+The checker sits at the root of the repository (`../check_submission.py`) so that participants can run it without `dev/`; it needs Python 3 only. Give it files or folders (every `*.csv.gz` in a folder is checked):
+
 ```bash
-uv run python check_submission.py ../example_submission/AB1.csv.gz
-uv run python check_submission.py <model_id>.csv.gz --forecast-table output/nbi_forecast.csv
+python ../check_submission.py ../example_submission/AB1.csv.gz
+python ../check_submission.py ../example_submission/
+python ../check_submission.py <folder> --forecast-table output/nbi_forecast.csv
 ```
 
-Errors (exit status 1): wrong file name or model_id length, missing or empty description file, wrong columns, no rows, empty values, a year outside 2022–2026, an unknown variable, member < 1, a non-finite prediction, duplicate rows, members not running 1…N, and a plot × species × variable × member without every year 2022–2026. With `--forecast-table`, plot ids must have NBI7 rows and species codes must occur in `nbi_forecast.csv`. A warning is given when a value does not have all N members.
+Errors (exit status 1): wrong file name or model_id length, missing or empty description file, wrong columns, no rows, empty values, a year outside 2022–2026, an unknown variable, member < 1, a non-finite prediction, duplicate rows, members not running 1…N, and a plot × species × variable × member without every year 2022–2026. With `--forecast-table`, plot ids must have NBI7 rows and species codes must occur in `nbi_forecast.csv`. A warning is given when a value does not have all N members. With several files, a last line counts the submissions that passed; the exit status is 1 if any failed. Its variable names are written out in the script; `tests/test_check_submission.py` checks that they match `nbi/inventory.py`.
 
 `example_submission/` holds two synthetic submissions (invented plot ids and values).
 

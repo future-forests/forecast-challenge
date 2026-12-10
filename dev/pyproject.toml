@@ -22,4 +22,4 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]  # the modules live in dev/, the folder of this file
+pythonpath = [".", ".."]  # the modules live in dev/, the folder of this file; check_submission.py at the root

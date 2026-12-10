@@ -120,3 +120,11 @@ From 2026-11-25 on, this repository is developed with the help of a large langua
 > Please ask me questions if there is anything to clarify before you are taking decisions. Don't make any commits, I will review it first.
 >
 > Add this prompt into @LLM_PROMPTS.md
+
+---
+
+## 2026-12-10: Claude Code (Claude Opus 5.5)
+
+### Prompt
+
+> can you move the @dev/check_submission.py in the root of the repo and make it so I can check a folder with multiple models. Add this prompt to @dev/LLM_PROMPTS.md

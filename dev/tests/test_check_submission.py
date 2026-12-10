@@ -1,12 +1,13 @@
 """
-check_submission.py: the example submissions pass, broken copies fail.
+check_submission.py (at the repository root): the example submissions pass, broken copies fail.
 """
 import gzip
 import shutil
 
 import pytest
 
-from check_submission import VARIABLES, check_submission
+from check_submission import VARIABLES, check_submission, find_submissions, main
+from nbi.inventory import TABLE_COLUMNS
 
 
 @pytest.fixture
@@ -37,6 +38,11 @@ def test_variables_are_the_twelve_of_the_protocol():
         "volume_growth_m3_ha_yr", "dbh_growth_min_cm", "dbh_growth_mean_cm", "dbh_growth_max_cm",
         "recruitment_stems_ha", "harvest_stems_patch", "mortality_stems_patch",
     ]
+
+
+def test_variables_match_the_forecast_table_columns():
+    """The checker writes the names out (it runs without dev/); they must stay those of nbi_forecast.csv."""
+    assert VARIABLES == TABLE_COLUMNS[TABLE_COLUMNS.index("n_stems_patch"):]
 
 
 @pytest.mark.parametrize("model_id, members", [("AB1", 5), ("CD2", 1)])
@@ -106,3 +112,28 @@ def test_against_the_forecast_table(tmp_path, examples):
     assert "plot_id without NBI7 rows in nbi_forecast.csv" in report.errors  # 20481 (NBI6 only), 30517
     assert "species_code not in nbi_forecast.csv" in report.errors  # BU
     assert "of 1 plots" in summary
+
+
+def test_find_submissions_in_a_folder(tmp_path, examples):
+    files, problems = find_submissions([examples, tmp_path / "missing", tmp_path])
+    assert [f.name for f in files] == ["AB1.csv.gz", "CD2.csv.gz"]
+    assert len(problems) == 2  # the missing path, the empty folder
+
+
+def test_main_checks_every_model_of_a_folder(tmp_path, examples, monkeypatch, capsys):
+    for name in ("AB1.csv.gz", "AB1_description.txt", "CD2.csv.gz"):  # CD2 without its description
+        shutil.copy(examples / name, tmp_path)
+    monkeypatch.setattr("sys.argv", ["check_submission.py", str(tmp_path)])
+    with pytest.raises(SystemExit) as exit_:
+        main()
+    out = capsys.readouterr().out
+    assert exit_.value.code == 1
+    assert "1 of 2 submissions OK; failed: CD2.csv.gz" in out
+
+
+def test_main_passes_the_examples_folder(examples, monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["check_submission.py", str(examples)])
+    with pytest.raises(SystemExit) as exit_:
+        main()
+    assert exit_.value.code == 0
+    assert "2 of 2 submissions OK" in capsys.readouterr().out
