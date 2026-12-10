@@ -10,11 +10,7 @@ The pilot, launching in December 2026, uses the Dutch NFI (Nederlandse Bosinvent
 
 The challenge will later be extended to the NFIs of other countries.
 
-## 1. Register
-
-**[TBD]**
-
-## 2. What you receive
+## 1. What you receive
 
 The data are on Zenodo: [doi:10.5281/zenodo.24829107](https://doi.org/10.5281/zenodo.24829107) (CC BY 4.0). There are three tables, joined on `plot_id`. The archive README defines every column and unit.
 
@@ -28,13 +24,13 @@ The data are on Zenodo: [doi:10.5281/zenodo.24829107](https://doi.org/10.5281/ze
 
 Need another variable? Write an issue or send us an e-mail, and we will compute it for all plots.
 
-## 3. Generate predictions
+## 2. Generate predictions
 
 - **Any approach:** process-based, statistical, machine learning, hybrid.
 - **Any subset** of the 3,090 plots is accepted; all plots are encouraged.
 - **Provide a distribution** (ensemble) or **a single value**. A single value is taken as the mean of a distribution. The spread assumed around it will be determined later.
 
-## 4. File format
+## 3. File format
 
 Submit one pair of files per model. You may submit several models. The `model_id` has three characters (e.g. `IL1`).
 
@@ -56,6 +52,14 @@ python check_submission.py /path/to/<model_id>.csv.gz
 python check_submission.py /path/to/folder/
 ```
 
+## 4. Submission
+
+Upload your files to our [bwSync&Share file request](https://bwsyncandshare.kit.edu/s/2DRJLyqKY95Qbpb):
+
+1. Enter the password. We sent it to you by e-mail. If you want to participate and have not received it, [contact us](#support).
+2. As name, enter the e-mail address of a contact person.
+3. Click **Upload files** and select all your files (`<model_id>.csv.gz` and `<model_id>_description.txt` for each model), or one `.zip` folder that contains them.
+
 ## 5. Scoring
 
 We will implement an initial scoring method next year, which will be the subject of in-depth discussions during our workshop for participants, scheduled for mid-2027. We will keep you updated soon.
@@ -69,7 +73,7 @@ We will implement an initial scoring method next year, which will be the subject
 
 | Folder or file | For | Content |
 |--------|-----|---------|
-| [`check_submission.py`](check_submission.py) | participants | Checks submission files, or a folder of them, against the format of section 4 (Python 3 only) |
+| [`check_submission.py`](check_submission.py) | participants | Checks submission files, or a folder of them, against the format of section 3 (Python 3 only) |
 | [`species_codes.csv`](species_codes.csv) | participants | The 63 NBI species codes with scientific name, Dutch name and type |
 | [`example_submission/`](example_submission/) | participants | Two synthetic example submissions |
 | [`missing_data/`](missing_data/) | participants | Why plots, rows and values are missing from the tables |
