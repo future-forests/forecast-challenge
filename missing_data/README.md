@@ -42,12 +42,12 @@ Status changes between surveys are real and informative. For example, 118 plots 
 
 | Columns | NA when | Why |
 |---------|---------|-----|
-| `dbh_growth_*`, `recruitment_stems_ha`, `harvest_stems_patch`, `mortality_stems_patch` | every NBI6 row | no earlier survey in this dataset (by design: NA, never 0) |
+| `dbh_growth_*`, `recruitment_stems_ha`, `harvest_stems_ha`, `mortality_stems_ha` | every NBI6 row | no earlier survey in this dataset (by design: NA, never 0) |
 | same | NBI7 rows on non-permanent plots | in NBI6, temporary plots were not marked, so individual trees cannot be re-identified (NBI7 field instruction). Only the 1,413 permanent plots (NBI table `data_permanent_NBI6_NBI7`, column `permanent`) support tree-level dynamics |
 | `dbh_growth_*` | 1,243 of 5,134 NBI7 rows on permanent plots | the species has no surviving tree (alive in both surveys): only recruits, or a row with 0 stems |
 | `recruitment_stems_ha` | 70 NBI7 rows on permanent plots | rows with 0 stems on the 26 plots whose NBI7 forest area is 0 (e.g. clear-cut): no area to count recruits on |
 
-**Rows with 0 stems.** 318 NBI7 rows on 227 permanent plots have `n_stems_patch` = 0: the species lost all its living trees to harvest or mortality between NBI6 and NBI7. These rows hold that species' harvest and mortality; basal area and volume growth are 0, DBH and DBH growth are NA. Every other row has living stems.
+**Rows with 0 stems.** 318 NBI7 rows on 227 permanent plots have `n_stems_ha` = 0: the species lost all its living trees to harvest or mortality between NBI6 and NBI7. These rows hold that species' harvest and mortality; basal area and volume growth are 0, DBH and DBH growth are NA. Every other row has living stems.
 
 Of the 1,413 permanent plots, 1,381 are in the table for both surveys. Of the other 32, 29 had no living tree in NBI6 (e.g. a young stand) and 11 had in NBI7 neither living trees nor trees harvested or dead since NBI6; 8 of them are in neither survey.
 

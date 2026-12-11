@@ -34,15 +34,15 @@ def five_years(plot="1", species="GD", variable="basal_area_m2_ha", member=1, va
 
 def test_variables_are_the_twelve_of_the_protocol():
     assert VARIABLES == [
-        "n_stems_patch", "dbh_min_cm", "dbh_mean_cm", "dbh_max_cm", "basal_area_m2_ha",
+        "n_stems_ha", "dbh_min_cm", "dbh_mean_cm", "dbh_max_cm", "basal_area_m2_ha",
         "volume_growth_m3_ha_yr", "dbh_growth_min_cm", "dbh_growth_mean_cm", "dbh_growth_max_cm",
-        "recruitment_stems_ha", "harvest_stems_patch", "mortality_stems_patch",
+        "recruitment_stems_ha", "harvest_stems_ha", "mortality_stems_ha",
     ]
 
 
 def test_variables_match_the_forecast_table_columns():
     """The checker writes the names out (it runs without dev/); they must stay those of nbi_forecast.csv."""
-    assert VARIABLES == TABLE_COLUMNS[TABLE_COLUMNS.index("n_stems_patch"):]
+    assert VARIABLES == TABLE_COLUMNS[TABLE_COLUMNS.index("n_stems_ha"):]
 
 
 @pytest.mark.parametrize("model_id, members", [("AB1", 5), ("CD2", 1)])

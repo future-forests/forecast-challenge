@@ -29,22 +29,22 @@ One row per **plot × survey × species** with living trees. A species absent fr
 | `permanent` | | both | plot remeasured at the same location with trees re-identified |
 | `species_code` | | both | NBI species code (NBI table `lookup_NBI7_Boomsoort`) |
 | `plot_area_ha` | ha | both | forested area of the plot circle |
-| `n_stems_patch` | stems per 0.1257 ha | both | living stems on the reference patch (see below) |
+| `n_stems_ha` | stems/ha | both | living stems, counted on the reference patch (see below) |
 | `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm` | cm | both | DBH of living stems; mean over the patch stems |
 | `basal_area_m2_ha` | m²/ha | both | basal area of living stems |
 | `volume_growth_m3_ha_yr` | m³/ha/yr | both | volume increment of the species: the official NBI tree increments × stems per ha; the species values of a plot add up to the official plot value |
 | `dbh_growth_min_cm`, `_mean_cm`, `_max_cm` | cm over the interval | NBI7 | survivors: DBH(NBI7) − DBH(NBI6) |
 | `recruitment_stems_ha` | stems/ha over the interval | NBI7 | new trees ≥ 5 cm inside the smaller of the two circles |
-| `harvest_stems_patch` | stems per 0.1257 ha | NBI7 | NBI6-living trees of the species harvested by NBI7 (fate codes 1, 11) |
-| `mortality_stems_patch` | stems per 0.1257 ha | NBI7 | NBI6-living trees of the species dead by NBI7: removed (fate codes 2, 3, 8, 9) or standing dead (NBI7 tree class 5) |
+| `harvest_stems_ha` | stems/ha over the interval | NBI7 | NBI6-living trees of the species harvested by NBI7 (fate codes 1, 11) |
+| `mortality_stems_ha` | stems/ha over the interval | NBI7 | NBI6-living trees of the species dead by NBI7: removed (fate codes 2, 3, 8, 9) or standing dead (NBI7 tree class 5) |
 
 **Living trees:** NBI6 tree class 1–3, NBI7 class 1–4, DBH ≥ 5 cm.
 
 **Dynamic variables** (the last four groups) exist only on NBI7 rows of permanent plots. They are **NA, never 0, on all NBI6 rows** and on non-permanent plots, where trees cannot be re-identified. Harvest and mortality count each tree under its NBI6 species code.
 
-**Rows with 0 stems.** On 318 NBI7 rows of permanent plots, `n_stems_patch` is 0: the species had living trees in NBI6 but all of them were harvested or died by NBI7. Basal area and volume growth are 0, DBH and DBH growth are empty, and recruitment is 0 (empty where the NBI7 forest area is 0, e.g. a clear-cut plot).
+**Rows with 0 stems.** On 318 NBI7 rows of permanent plots, `n_stems_ha` is 0: the species had living trees in NBI6 but all of them were harvested or died by NBI7. Basal area and volume growth are 0, DBH and DBH growth are empty, and recruitment is 0 (empty where the NBI7 forest area is 0, e.g. a clear-cut plot).
 
-**Plot-size standardisation.** NBI plots are circles of 5–20 m radius, so raw counts are not comparable. Every plot is put on one reference patch of **0.1257 ha** (the 20 m circle): each tree counts `round(stems_per_ha × 0.1257)` times, with largest-remainder rounding so that plot totals stay unbiased. Recruitment uses only new trees inside the smaller of the NBI6 and NBI7 circles.
+**Plot-size standardisation.** NBI plots are circles of 5–20 m radius, so raw counts are not comparable. Every plot is put on one reference patch of **0.1257 ha** (the 20 m circle): each tree counts `round(stems_per_ha × 0.1257)` times, with largest-remainder rounding so that plot totals stay unbiased. Stem numbers and basal area are these patch sums ÷ 0.1257 ha: the stem columns are multiples of 1 / 0.1257 ≈ 7.96 stems/ha, and round(value × 0.1257) is the number of stems on the patch. Recruitment uses only new trees inside the smaller of the NBI6 and NBI7 circles.
 
 Why plots, rows and values are missing is explained in [`missing_data/README.md`](https://github.com/future-forests/forecast-challenge/blob/main/missing_data/README.md) of the code repository.
 

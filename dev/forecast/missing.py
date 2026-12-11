@@ -56,7 +56,7 @@ def plot_status(table, stand_forms, trees):
     for survey in SURVEYS:
         rows = table[table["survey"] == survey]
         in_table = set(rows["plot_id"])
-        with_stems = set(rows.loc[rows["n_stems_patch"] > 0, "plot_id"])
+        with_stems = set(rows.loc[rows["n_stems_ha"] > 0, "plot_id"])
         forms = (stand_forms[stand_forms["survey"] == survey]
                  .set_index("plot_id")["stand_form"].to_dict())
         tallied = set(trees.loc[trees["survey"] == survey, "plot_id"])
@@ -167,14 +167,14 @@ def summary_lines(table, status, plots, trees, permanent):
     in_table = {s: set(table.loc[table["survey"] == s, "plot_id"]) for s in SURVEYS}
     both = len(permanent & in_table["NBI6"] & in_table["NBI7"])
     dyn = table[(table["survey"] == "NBI7") & table["permanent"]]
-    zero = dyn[dyn["n_stems_patch"] == 0]
+    zero = dyn[dyn["n_stems_ha"] == 0]
     no_rec = dyn[dyn["recruitment_stems_ha"].isna()]
     lines += [
         "", f"§3 permanent plots: {len(permanent):,}; in the table for both surveys: {both:,}",
         f"NBI7 rows on permanent plots: {len(dyn):,}",
         f"  without dbh_growth (no survivor): {dyn['dbh_growth_mean_cm'].isna().sum():,}",
         f"  0-stem rows: {len(zero):,} on {zero['plot_id'].nunique():,} plots "
-        f"({len(set(zero['plot_id']) - set(dyn.loc[dyn['n_stems_patch'] > 0, 'plot_id'])):,} plots "
+        f"({len(set(zero['plot_id']) - set(dyn.loc[dyn['n_stems_ha'] > 0, 'plot_id'])):,} plots "
         "with only 0-stem rows)",
         f"  without recruitment: {len(no_rec):,} on {no_rec['plot_id'].nunique():,} plots; "
         f"NBI7 forest area 0: {(no_rec['plot_area_ha'] == 0).sum():,} rows",

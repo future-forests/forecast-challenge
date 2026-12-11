@@ -96,7 +96,7 @@ def test_species_state():
         ("1", "4", "FS", 500, 5, 4.0, 0, False),
     ]).assign(n_copies=[2, 1, 0, 3])
     row = aggregate_species_state(t).iloc[0]
-    assert row["n_stems_patch"] == 3
+    assert row["n_stems_ha"] == pytest.approx(3 / REFERENCE_AREA_HA)  # 3 copies on the patch
     assert (row["dbh_min_cm"], row["dbh_max_cm"]) == (20.0, 30.0)
     assert row["dbh_mean_cm"] == pytest.approx((2 * 20 + 30) / 3)
     # Basal area: π (2 × 0.10² + 0.15²) m² on π × 20² m² → 0.0425 / 0.04 = 1.0625 m²/ha
@@ -215,9 +215,11 @@ def test_harvest_and_mortality_per_species():
     ]).assign(harvest_status=pd.array([1, 8, pd.NA, pd.NA, 1, pd.NA, 1], dtype="Int64"),
               tree_class=pd.array([1, 7, 5, 6, 1, 1, 0], dtype="Int64"))
     out = aggregate_harvest_mortality(nbi6, nbi7, permanent={"1", "2"})
-    assert out.values.tolist() == [["1", "FS", 2, 1], ["1", "QR", 0, 3]]
+    assert out[["plot_id", "species_code"]].values.tolist() == [["1", "FS"], ["1", "QR"]]
+    copies = out[["harvest_stems_ha", "mortality_stems_ha"]].to_numpy() * REFERENCE_AREA_HA
+    assert copies == pytest.approx(np.array([[2, 1], [0, 3]]))
     assert list(out.columns) == ["plot_id", "species_code",
-                                 "harvest_stems_patch", "mortality_stems_patch"]
+                                 "harvest_stems_ha", "mortality_stems_ha"]
 
 
 def test_removed_species_rows():
@@ -226,9 +228,9 @@ def test_removed_species_rows():
     state = pd.DataFrame({"survey": ["NBI6", "NBI6", "NBI7"], "plot_id": ["1", "1", "1"],
                           "species_code": ["FS", "QR", "FS"]})
     removals = pd.DataFrame({"plot_id": ["1", "1"], "species_code": ["FS", "QR"],
-                             "harvest_stems_patch": [2, 0], "mortality_stems_patch": [1, 3]})
+                             "harvest_stems_ha": [2, 0], "mortality_stems_ha": [1, 3]})
     rows = removed_species_rows(state, removals)
-    assert rows[["survey", "plot_id", "species_code", "n_stems_patch", "basal_area_m2_ha",
+    assert rows[["survey", "plot_id", "species_code", "n_stems_ha", "basal_area_m2_ha",
                  "volume_growth_m3_ha_yr"]].values.tolist() == [["NBI7", "1", "QR", 0, 0.0, 0.0]]
 
 
@@ -265,14 +267,15 @@ def test_table_gets_zero_stem_rows_for_removed_species():
     assert t.index.tolist() == [("1", "NBI6", "FS"), ("1", "NBI6", "LA"), ("1", "NBI7", "FS"),
                                 ("1", "NBI7", "LA"), ("2", "NBI6", "FS"), ("2", "NBI7", "FS")]
     la = t.loc[("1", "NBI7", "LA")]
-    assert (la["n_stems_patch"], la["basal_area_m2_ha"], la["volume_growth_m3_ha_yr"]) == (0, 0, 0)
-    assert (la["harvest_stems_patch"], la["mortality_stems_patch"]) == (1, 0)
+    assert (la["n_stems_ha"], la["basal_area_m2_ha"], la["volume_growth_m3_ha_yr"]) == (0, 0, 0)
+    one = 1 / REFERENCE_AREA_HA  # 1 copy on the patch, in stems per ha
+    assert (la["harvest_stems_ha"], la["mortality_stems_ha"]) == (pytest.approx(one), 0)
     assert la["recruitment_stems_ha"] == 0 and la["year"] == 2019
     assert la[["dbh_mean_cm", "dbh_growth_mean_cm"]].isna().all()
     fs = t.loc[("1", "NBI7", "FS")]
-    assert fs[["n_stems_patch", *DYNAMIC_COLUMNS[-2:]]].tolist() == [2, 0, 0]
+    assert fs[["n_stems_ha", *DYNAMIC_COLUMNS[-2:]]].tolist() == pytest.approx([2 * one, 0, 0])
     cleared = t.loc[("2", "NBI7", "FS")]
-    assert (cleared["n_stems_patch"], cleared["harvest_stems_patch"]) == (0, 1)
+    assert (cleared["n_stems_ha"], cleared["harvest_stems_ha"]) == (0, pytest.approx(one))
     assert np.isnan(cleared["recruitment_stems_ha"]) and cleared["plot_area_ha"] == 0
     assert np.isnan(t.loc[("2", "NBI6", "FS"), "volume_growth_m3_ha_yr"])
     assert t.loc[("1", "NBI6", "LA"), "volume_growth_m3_ha_yr"] == pytest.approx(0.03 * sph)
@@ -305,8 +308,7 @@ def test_table_structure(sample_table):
     assert not table.duplicated(["plot_id", "survey", "species_code"]).any()
     ids = table["plot_id"].drop_duplicates().tolist()
     assert ids == sorted(ids, key=int)  # numeric order: 4952 before 10476
-    for col in ("year", "harvest_stems_patch", "mortality_stems_patch"):
-        assert str(table[col].dtype) == "Int64"
+    assert str(table["year"].dtype) == "Int64"
 
 
 def test_dynamics_only_on_nbi7_rows_of_permanent_plots(sample_table):
@@ -314,6 +316,6 @@ def test_dynamics_only_on_nbi7_rows_of_permanent_plots(sample_table):
     has_dynamics = (table["survey"] == "NBI7") & table["plot_id"].isin(permanent)
     assert table.loc[~has_dynamics, DYNAMIC_COLUMNS].isna().all().all()
     # harvest / mortality are never NA on NBI7 rows of permanent plots
-    events = table.loc[has_dynamics, ["harvest_stems_patch", "mortality_stems_patch"]]
+    events = table.loc[has_dynamics, ["harvest_stems_ha", "mortality_stems_ha"]]
     assert events.notna().all().all()
     assert table["permanent"].tolist() == table["plot_id"].isin(permanent).tolist()

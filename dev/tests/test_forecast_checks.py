@@ -19,7 +19,7 @@ def small_table():
     table["survey"] = ["NBI6", "NBI7"]
     table["species_code"] = ["FS", "FS"]
     table["year"] = pd.array([2013, 2019], dtype="Int64")
-    table["n_stems_patch"] = [10, 12]
+    table["n_stems_ha"] = [10, 12]
     table.loc[1, DYNAMIC_COLUMNS] = 1.0
     return table
 
@@ -37,7 +37,7 @@ def test_dynamics_on_an_nbi6_row_are_refused():
 
 def test_zero_stem_row_with_harvest_passes():
     table = small_table().assign(permanent=True)
-    table.loc[1, ["n_stems_patch", "harvest_stems_patch", "mortality_stems_patch"]] = [0, 2, 0]
+    table.loc[1, ["n_stems_ha", "harvest_stems_ha", "mortality_stems_ha"]] = [0, 2, 0]
     assert_zero_stem_rows_hold_removals(table)
 
 
@@ -48,8 +48,8 @@ def test_zero_stem_row_with_harvest_passes():
 ])
 def test_zero_stem_rows_without_removals_are_refused(row, survey, permanent, removed):
     table = small_table().assign(permanent=permanent)
-    table.loc[row, ["survey", "n_stems_patch"]] = [survey, 0]
-    table.loc[row, ["harvest_stems_patch", "mortality_stems_patch"]] = removed
+    table.loc[row, ["survey", "n_stems_ha"]] = [survey, 0]
+    table.loc[row, ["harvest_stems_ha", "mortality_stems_ha"]] = removed
     with pytest.raises(ValueError, match="0 stems but no harvest or mortality"):
         assert_zero_stem_rows_hold_removals(table)
 

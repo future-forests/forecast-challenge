@@ -11,6 +11,7 @@
 # plot sits on the same 0.1257 ha reference patch (the 20 m circle).
 # stems_per_ha = 10,000 / plot area (m²) (NBI7 stems_per_ha, NBI6 NstamHA);
 # trees outside the current circle have stems_per_ha = 0 → 0 copies.
+# Stem numbers and basal area are the patch sums ÷ 0.1257 ha (per ha).
 #
 # Variables: definitions and units of every column are in zenodo/README.md;
 # methods and NA rules in README.md, section "Inventory table".

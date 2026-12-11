@@ -13,8 +13,8 @@ rate from stand basal area, mean DBH and the 1979-2016 climate means of each
 plot (temp_mean_c, cmi_sum_mm from nbi_climate.csv). The regressions are
 fitted on the NBI6 -> NBI7 changes of the permanent plots in nbi_forecast.csv.
 
-Submitted variables: n_stems_patch, basal_area_m2_ha, dbh_mean_cm,
-mortality_stems_patch (stems living at NBI7 that died between the NBI7 survey
+Submitted variables: n_stems_ha, basal_area_m2_ha, dbh_mean_cm,
+mortality_stems_ha (stems living at NBI7 that died between the NBI7 survey
 and the given year), for 3 plots (a subset of the plots is allowed), 3 species
 and every year 2022-2026.
 
@@ -26,8 +26,7 @@ Only data observed before the NBI7 survey date are used.
 
 Ensemble members
 ----------------
-None: one value per row (member = 1), the expected value. Stem counts are
-expected values and can therefore be fractional.
+None: one value per row (member = 1), the expected value.
 
 Species mapping
 ---------------

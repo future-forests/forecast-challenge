@@ -16,8 +16,8 @@ from nbi.inventory import SURVEYS
 DISTRIBUTION_GROUPS = (
     ("year", "Survey year", (("Year", "year", "plot"),)),
     ("plot_area", "Plot area (ha)", (("Plot area", "plot_area_ha", "plot"),)),
-    ("n_stems", "Stems on the 0.1257 ha patch (species)",
-     (("Stems", "n_stems_patch", "species"),)),
+    ("n_stems", "Stems (stems/ha, species)",
+     (("Stems", "n_stems_ha", "species"),)),
     ("dbh", "DBH (cm, species)",
      (("DBH min", "dbh_min_cm", "species"), ("DBH mean", "dbh_mean_cm", "species"),
       ("DBH max", "dbh_max_cm", "species"))),
@@ -31,9 +31,9 @@ DISTRIBUTION_GROUPS = (
       ("DBH growth max", "dbh_growth_max_cm", "species"))),
     ("recruitment", "Recruitment NBI6→NBI7 (stems/ha, species)",
      (("Recruitment", "recruitment_stems_ha", "species"),)),
-    ("harvest_mortality", "Harvest / mortality NBI6→NBI7 (stems on patch, species)",
-     (("Harvest", "harvest_stems_patch", "species"),
-      ("Mortality", "mortality_stems_patch", "species"))),
+    ("harvest_mortality", "Harvest / mortality NBI6→NBI7 (stems/ha, species)",
+     (("Harvest", "harvest_stems_ha", "species"),
+      ("Mortality", "mortality_stems_ha", "species"))),
 )
 SURVEY_COLORS = {"NBI6": "#2a78d6", "NBI7": "#eb6834"}  # categorical slots 1, 2
 

@@ -29,8 +29,8 @@ def inputs():
     table["species_code"] = "FS"
     table["permanent"] = True
     table["year"] = [2013] * 6 + [2019] * 2
-    table["n_stems_patch"] = [5] * 6 + [4, 0]
-    table.loc[7, "harvest_stems_patch"] = 5
+    table["n_stems_ha"] = [5] * 6 + [4, 0]
+    table.loc[7, "harvest_stems_ha"] = 5
     stand_forms = pd.DataFrame({
         "survey": ["NBI6"] * 6 + ["NBI7"] * 5,
         "plot_id": ids + ["1", "2", "4", "5", "6"],

@@ -15,7 +15,7 @@ import nbi_to_forecast_table as entry
 
 # SHA-256 of output/nbi_forecast.csv built from the full NBI tables in data/
 # (21,348 rows).
-FULL_TABLE_SHA256 = "d0b203474aecc56d47ddf6f7eee0adaf7601d9fde254c36787b802582faab7bb"
+FULL_TABLE_SHA256 = "215185651702724ea669bc06795584a505d558d0a3283865b48535c41f3b5110"
 
 
 @pytest.fixture

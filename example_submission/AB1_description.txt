@@ -13,17 +13,18 @@ and climate (growing-season temperature and climatic water balance). Each tree
 dies with an annual probability that increases with competition. No harvest is
 simulated.
 
-Submitted variables: n_stems_patch, basal_area_m2_ha, dbh_mean_cm,
-mortality_stems_patch (stems living at NBI7 that died between the NBI7 survey
+Submitted variables: n_stems_ha, basal_area_m2_ha, dbh_mean_cm,
+mortality_stems_ha (stems living at NBI7 that died between the NBI7 survey
 and the given year), for 4 plots, 3 species and every year 2022-2026.
 
 Initialisation
 --------------
 Each plot starts at its NBI7 survey year, from its NBI7 rows in
-nbi_forecast.csv. For each species, n_stems_patch trees are placed on the
-0.1257 ha patch, with diameters spread between dbh_min_cm and dbh_max_cm so
-that their mean is dbh_mean_cm. Soil texture and pH (0-30 cm) come from
-nbi_environment.csv. The model then runs year by year until 2026.
+nbi_forecast.csv. For each species, round(n_stems_ha x 0.1257) trees are
+placed on a 0.1257 ha patch, with diameters spread between dbh_min_cm and
+dbh_max_cm so that their mean is dbh_mean_cm. The simulated stem numbers are
+divided by 0.1257 ha to give stems per ha. Soil texture and pH (0-30 cm) come
+from nbi_environment.csv. The model then runs year by year until 2026.
 
 Climate: nbi_climate.csv up to the NBI7 survey date. For the years after it,
 each member draws whole climate years at random from 1979 to the NBI7 survey

@@ -18,8 +18,8 @@ def assert_dynamics_na_for_nbi6(table):
 
 def assert_zero_stem_rows_hold_removals(table):
     """A row without living stems only holds harvest or mortality (NBI7, permanent plot)."""
-    zero = table[table["n_stems_patch"] == 0]
-    removed = zero["harvest_stems_patch"].fillna(0) + zero["mortality_stems_patch"].fillna(0)
+    zero = table[table["n_stems_ha"] == 0]
+    removed = zero["harvest_stems_ha"].fillna(0) + zero["mortality_stems_ha"].fillna(0)
     bad = zero[(zero["survey"] != "NBI7") | zero["permanent"].ne(True) | (removed <= 0)]
     if len(bad):
         raise ValueError(f"{len(bad)} rows with 0 stems but no harvest or mortality, "

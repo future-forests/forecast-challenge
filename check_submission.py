@@ -33,9 +33,9 @@ MAX_MEMBERS = 100
 # Names as in nbi_forecast.csv; written out so that this script runs without the dev/ code.
 # dev/tests/test_check_submission.py checks that they match dev/nbi/inventory.py.
 VARIABLES = [
-    "n_stems_patch", "dbh_min_cm", "dbh_mean_cm", "dbh_max_cm", "basal_area_m2_ha",
+    "n_stems_ha", "dbh_min_cm", "dbh_mean_cm", "dbh_max_cm", "basal_area_m2_ha",
     "volume_growth_m3_ha_yr", "dbh_growth_min_cm", "dbh_growth_mean_cm", "dbh_growth_max_cm",
-    "recruitment_stems_ha", "harvest_stems_patch", "mortality_stems_patch",
+    "recruitment_stems_ha", "harvest_stems_ha", "mortality_stems_ha",
 ]
 REFERENCE_SURVEY = "NBI7"
 MAX_LISTED = 5  # examples shown per kind of problem

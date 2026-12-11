@@ -23,7 +23,8 @@ SURVEYS = ("NBI6", "NBI7")
 DM2_PER_HA = 1_000_000.0
 M2_PER_HA = 10_000.0
 # One common patch for every plot: the largest NBI circle (20 m radius).
-# Each tallied tree becomes round(stems_per_ha × REFERENCE_AREA_HA) copies.
+# Each tallied tree becomes round(stems_per_ha × REFERENCE_AREA_HA) copies;
+# stem counts in the table are copies / REFERENCE_AREA_HA (stems per ha).
 REFERENCE_RADIUS_M = 20.0
 REFERENCE_AREA_HA = math.pi * REFERENCE_RADIUS_M**2 / M2_PER_HA  # 0.1257 ha
 MIN_DBH_MM = 50.0  # NBI tally threshold (5 cm)
@@ -62,8 +63,8 @@ DYNAMIC_COLUMNS = [
     "dbh_growth_mean_cm",
     "dbh_growth_max_cm",
     "recruitment_stems_ha",
-    "harvest_stems_patch",
-    "mortality_stems_patch",
+    "harvest_stems_ha",
+    "mortality_stems_ha",
 ]
 TABLE_COLUMNS = [
     "plot_id",
@@ -73,7 +74,7 @@ TABLE_COLUMNS = [
     "species_code",
     "plot_area_ha",
     # state (both surveys)
-    "n_stems_patch",
+    "n_stems_ha",
     "dbh_min_cm",
     "dbh_mean_cm",
     "dbh_max_cm",
