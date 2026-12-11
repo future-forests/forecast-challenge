@@ -42,7 +42,7 @@ Submit one pair of files per model. You may submit several models. The `model_id
 - **Plots:** the 3,116 plots with NBI7 rows in `nbi_forecast.csv`.
 - **Species:** `species_code` is the NBI species code, as in `nbi_forecast.csv`: 63 codes, listed with their scientific and Dutch names in [`species_codes.csv`](species_codes.csv) (from the NBI table `lookup_NBI7_Boomsoort`).
 - **Years:** every year 2022–2026.
-- **Variables** (names and units as in `nbi_forecast.csv`): `n_stems_ha`, `basal_area_m2_ha`, `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm`, `volume_growth_m3_ha_yr`, `dbh_growth_min_cm`, `dbh_growth_mean_cm`, `dbh_growth_max_cm`, `recruitment_stems_ha`, `mortality_stems_ha`, `harvest_stems_ha`.
+- **Variables** (names and units as in `nbi_forecast.csv`): `n_stems_ha`, `basal_area_m2_ha`, `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm`, `volume_growth_m3_ha_yr`, `dbh_growth_min_cm`, `dbh_growth_mean_cm`, `dbh_growth_max_cm`, `recruitment_stems_ha`, `mortality_stems_ha`, `harvest_stems_ha`. For year Y, DBH growth, recruitment, mortality and harvest are **annual** values for year Y alone (cm/yr, stems/ha/yr), not cumulative since NBI7 and not totals over an interval as in `nbi_forecast.csv`.
 - **Uncertainty:** an ensemble of N runs, at most 100. Each member is one complete run. `member` runs from 1 to N (use 1 if you give a single value).
 
 [`example_submission/`](example_submission/) holds two complete synthetic examples, with invented plots and values: `AB1` (an ensemble of 5 members) and `CD2` (a single value). You can check your files with [`check_submission.py`](check_submission.py) (but this is not mandatory). It needs Python 3 only; give it one file, or a folder to check every `<model_id>.csv.gz` in it:

@@ -42,6 +42,8 @@ One row per **plot × survey × species** with living trees. A species absent fr
 
 **Dynamic variables** (the last four groups) exist only on NBI7 rows of permanent plots. They are **NA, never 0, on all NBI6 rows** and on non-permanent plots, where trees cannot be re-identified. Harvest and mortality count each tree under its NBI6 species code.
 
+**Forecasts for NBI8.** Forecasts give a value for each year Y from 2022 to 2026. For year Y, DBH growth, recruitment, harvest and mortality are annual, not cumulative: they cover year Y alone, not the period since NBI7 (cm/yr for DBH growth, stems/ha/yr for the others).
+
 **Rows with 0 stems.** On 318 NBI7 rows of permanent plots, `n_stems_ha` is 0: the species had living trees in NBI6 but all of them were harvested or died by NBI7. Basal area and volume growth are 0, DBH and DBH growth are empty, and recruitment is 0 (empty where the NBI7 forest area is 0, e.g. a clear-cut plot).
 
 **Plot-size standardisation.** NBI plots are circles of 5–20 m radius, so raw counts are not comparable. Every plot is put on one reference patch of **0.1257 ha** (the 20 m circle): each tree counts `round(stems_per_ha × 0.1257)` times, with largest-remainder rounding so that plot totals stay unbiased. Stem numbers and basal area are these patch sums ÷ 0.1257 ha: the stem columns are multiples of 1 / 0.1257 ≈ 7.96 stems/ha, and round(value × 0.1257) is the number of stems on the patch. Recruitment uses only new trees inside the smaller of the NBI6 and NBI7 circles.
