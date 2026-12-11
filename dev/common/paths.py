@@ -37,6 +37,7 @@ FORECAST_TABLE = OUTPUT_DIR / "nbi_forecast.csv"
 ENVIRONMENT_TABLE = OUTPUT_DIR / "nbi_environment.csv"
 CLIMATE_TABLE = OUTPUT_DIR / "nbi_climate.csv"
 CHECKS_DIR = OUTPUT_DIR / "checks"  # distribution figures of the forecast table
+MISSING_DATA_DIR = Path("../missing_data")  # in git: why plots, rows and values are missing
 
 
 # ---- file names inside the download folders -------------------------------------

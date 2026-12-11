@@ -4,7 +4,11 @@ import pandas as pd
 import pytest
 
 from forecast.figures import DISTRIBUTION_GROUPS, plot_numeric_distributions
-from forecast.checks import assert_dynamics_na_for_nbi6, check_forecast_table
+from forecast.checks import (
+    assert_dynamics_na_for_nbi6,
+    assert_zero_stem_rows_hold_removals,
+    check_forecast_table,
+)
 from nbi.inventory import DYNAMIC_COLUMNS, TABLE_COLUMNS
 
 
@@ -29,6 +33,25 @@ def test_dynamics_on_an_nbi6_row_are_refused():
     table.loc[0, "recruitment_stems_ha"] = 0.0  # 0 is not NA
     with pytest.raises(ValueError, match="recruitment_stems_ha"):
         assert_dynamics_na_for_nbi6(table)
+
+
+def test_zero_stem_row_with_harvest_passes():
+    table = small_table().assign(permanent=True)
+    table.loc[1, ["n_stems_patch", "harvest_stems_patch", "mortality_stems_patch"]] = [0, 2, 0]
+    assert_zero_stem_rows_hold_removals(table)
+
+
+@pytest.mark.parametrize("row, survey, permanent, removed", [
+    (1, "NBI7", True, [0, 0]),  # nothing removed: the row should not exist
+    (1, "NBI7", False, [2, 0]),  # not permanent: no dynamics
+    (0, "NBI6", True, [np.nan, np.nan]),  # NBI6 rows always have living stems
+])
+def test_zero_stem_rows_without_removals_are_refused(row, survey, permanent, removed):
+    table = small_table().assign(permanent=permanent)
+    table.loc[row, ["survey", "n_stems_patch"]] = [survey, 0]
+    table.loc[row, ["harvest_stems_patch", "mortality_stems_patch"]] = removed
+    with pytest.raises(ValueError, match="0 stems but no harvest or mortality"):
+        assert_zero_stem_rows_hold_removals(table)
 
 
 def test_check_refuses_coordinates_before_writing_figures(tmp_path):

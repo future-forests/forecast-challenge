@@ -1,6 +1,6 @@
 # Missing data in the NBI6 + NBI7 forecast table
 
-This folder explains why some plots, rows and values are missing from the inventory table `nbi_forecast.csv`.
+This folder explains why some plots, rows and values are missing from the inventory table `nbi_forecast.csv`. The files are made by [`dev/missing_data_report.py`](../dev/missing_data_report.py), which also prints every number below (run it from `dev/` after `nbi_to_forecast_table.py`).
 
 | File | Content |
 |------|---------|
@@ -8,15 +8,16 @@ This folder explains why some plots, rows and values are missing from the invent
 | [`plot_status_per_survey.png`](plot_status_per_survey.png) | Why each plot id is (or is not) in the table, per survey |
 | [`plot_status.csv`](plot_status.csv) | One row per plot id (NBI6 ∪ NBI7): status in NBI6 and in NBI7 (no coordinates) |
 
-Numbers below refer to the table built on 2026-11-25.
+Numbers below refer to the table built on 2026-12-11.
 
 ## 1. Plot level: why a plot has no rows
 
-There are 3,936 plot ids across both surveys. A plot has rows for a survey only if that survey measured at least one living tree (NBI6 class 1–3, NBI7 class 1–4; DBH ≥ 5 cm) inside the plot circle.
+There are 3,936 plot ids across both surveys. A plot has rows for a survey only if that survey measured at least one living tree (NBI6 class 1–3, NBI7 class 1–4; DBH ≥ 5 cm) inside the plot circle, or, in NBI7 on a permanent plot, if trees living in NBI6 were harvested or died (rows with 0 stems, see §3).
 
 | Status | NBI6 | NBI7 | Reason |
 |--------|-----:|-----:|--------|
 | in table | 3,063 | 3,090 | measured, ≥ 1 living tree |
+| in table, no living tree (harvest or mortality only) | 0 | 26 | permanent plot whose NBI6 trees were all harvested or died (e.g. clear-cut): only rows with 0 stems |
 | plot not in survey | 256 | 332 | the plot id is absent from that survey's plot table (see §2) |
 | 92 no permission | 86 | 183 | not measured: owner refused access |
 | 93 inaccessible | 114 | 152 | not measured: point unreachable |
@@ -25,7 +26,7 @@ There are 3,936 plot ids across both surveys. A plot has rows for a survey only 
 | 95 deforested | 49 | 20 | forest removed (land-use change) |
 | 96 not in selection | 133 | 3 | outside the forest map used to select points |
 | forest, no tree records | 78 | 52 | forest but no tallied trees (e.g. young stand, all trees < 5 cm) |
-| trees, none living ≥ 5 cm in circle | 31 | 34 | only dead, lying, removed or out-of-circle trees |
+| trees, none living ≥ 5 cm in circle | 31 | 8 | only dead, lying, removed or out-of-circle trees |
 
 Codes 91–96 are the NBI stand-form codes (`verschijningsvorm` / `stand_form`, `lookup_NBI7_Verschijningsvorm`). For codes 91–96 the NBI7 database replaces all measurement fields with N/A (NBI7 README, errata July 2024). The survey date is also missing for 133 NBI6 and 102 NBI7 plots, all of them not visited.
 
@@ -43,9 +44,12 @@ Status changes between surveys are real and informative. For example, 118 plots 
 |---------|---------|-----|
 | `dbh_growth_*`, `recruitment_stems_ha`, `harvest_stems_patch`, `mortality_stems_patch` | every NBI6 row | no earlier survey in this dataset (by design: NA, never 0) |
 | same | NBI7 rows on non-permanent plots | in NBI6, temporary plots were not marked, so individual trees cannot be re-identified (NBI7 field instruction). Only the 1,413 permanent plots (NBI table `data_permanent_NBI6_NBI7`, column `permanent`) support tree-level dynamics |
-| `dbh_growth_*` | 925 of 4,816 NBI7 rows on permanent plots | the species has no surviving tree (alive in both surveys), e.g. only recruits |
+| `dbh_growth_*` | 1,243 of 5,134 NBI7 rows on permanent plots | the species has no surviving tree (alive in both surveys): only recruits, or a row with 0 stems |
+| `recruitment_stems_ha` | 70 NBI7 rows on permanent plots | rows with 0 stems on the 26 plots whose NBI7 forest area is 0 (e.g. clear-cut): no area to count recruits on |
 
-Of the 1,413 permanent plots, 1,355 are in the table for both surveys. The others had no living trees in one of the two surveys (e.g. clear-cut and regrowth).
+**Rows with 0 stems.** 318 NBI7 rows on 227 permanent plots have `n_stems_patch` = 0: the species lost all its living trees to harvest or mortality between NBI6 and NBI7. These rows hold that species' harvest and mortality; basal area and volume growth are 0, DBH and DBH growth are NA. Every other row has living stems.
+
+Of the 1,413 permanent plots, 1,381 are in the table for both surveys. Of the other 32, 29 had no living tree in NBI6 (e.g. a young stand) and 11 had in NBI7 neither living trees nor trees harvested or dead since NBI6; 8 of them are in neither survey.
 
 ## 4. Value level
 

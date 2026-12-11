@@ -27,7 +27,7 @@ Need another variable? Write an [issue](https://github.com/future-forests/foreca
 ## 2. Generate predictions
 
 - **Any approach:** process-based, statistical, machine learning, hybrid.
-- **Any subset** of the 3,090 plots is accepted; all plots are encouraged.
+- **Any subset** of the 3,116 plots is accepted; all plots are encouraged.
 - **Provide a distribution** (ensemble) or **a single value**. A single value is taken as the mean of a distribution. The spread assumed around it will be determined later.
 
 ## 3. File format
@@ -39,7 +39,7 @@ Submit one pair of files per model. You may submit several models. The `model_id
 | `<model_id>.csv.gz` | Predictions in **long format** (not wide like `nbi_forecast.csv`), with the columns `plot_id`, `species_code`, `year`, `variable`, `member`, `prediction` |
 | `<model_id>_description.txt` | Plain text, saved as UTF-8. The model; how it was initialised; how the members were generated (which sources of uncertainty they cover); **a mapping from your species to the species codes of the output** |
 
-- **Plots:** the 3,090 plots with NBI6 and NBI7 rows in `nbi_forecast.csv`.
+- **Plots:** the 3,116 plots with NBI7 rows in `nbi_forecast.csv`.
 - **Species:** `species_code` is the NBI species code, as in `nbi_forecast.csv`: 63 codes, listed with their scientific and Dutch names in [`species_codes.csv`](species_codes.csv) (from the NBI table `lookup_NBI7_Boomsoort`).
 - **Years:** every year 2022–2026.
 - **Variables** (names and units as in `nbi_forecast.csv`): `n_stems_patch`, `basal_area_m2_ha`, `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm`, `volume_growth_m3_ha_yr`, `dbh_growth_min_cm`, `dbh_growth_mean_cm`, `dbh_growth_max_cm`, `recruitment_stems_ha`, `mortality_stems_patch`, `harvest_stems_patch`.

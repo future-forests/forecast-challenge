@@ -8,8 +8,9 @@ The plots were chosen to cover the cases of the forecast table:
 
 | Case | Plots |
 |------|-------|
-| harvest on a permanent plot | 10476, 12138 |
+| harvest on a permanent plot | 10476, 12138, 24455 |
 | mortality on a permanent plot | 10476, 12122 |
+| species lost to harvest or mortality (NBI7 row with 0 stems) | 12122, 24455 |
 | recruits | 7220, 10476 |
 | negative DBH growth | 17987 |
 | edge plot (forest share < 0.95), permanent | 23504, 24455 |
@@ -23,7 +24,7 @@ The plots were chosen to cover the cases of the forecast table:
 
 ## `forecast_sample_reference.csv`
 
-The forecast table of these plots, built with the code of commit `14fa00b`. It is identical to the lines of these plots in the full table. `test_end_to_end.py` also checks the full table through its SHA-256.
+The forecast table of these plots. It is identical to the lines of these plots in the full table. `test_end_to_end.py` also checks the full table through its SHA-256.
 
 ## Renewing the references
 

@@ -18,6 +18,7 @@ The scripts you run sit at the top of `dev/`; the code they use is grouped by ta
 |------|------|
 | `download_environment.py`, `download_climate.py` | Download terrain, soil and climate for a box around the Netherlands |
 | `nbi_to_forecast_table.py` | Inventory table: load, build, check, write |
+| `missing_data_report.py` | Why plots, rows and values are missing from the inventory table → [`../missing_data/`](../missing_data/) |
 | `environment_to_forcing_table.py`, `climate_to_forcing_table.py` | Environment and climate tables |
 
 | Code (imported by the scripts) | Role |
@@ -28,6 +29,7 @@ The scripts you run sit at the top of `dev/`; the code they use is grouped by ta
 | `nbi/plot_locations.py` | Plot ids, confidential coordinates → INSPIRE 1 km cell, `assert_no_coordinates` |
 | `forecast/table.py` | Plot-size standardisation, state and dynamics aggregation, table assembly |
 | `forecast/checks.py`, `forecast/figures.py` | Checks and distribution figures of the inventory table |
+| `forecast/missing.py` | Plot status per survey, non-missing values per column, the numbers of `missing_data/README.md` |
 | `environment/`, `climate/` | `sources.py`: dataset settings, column lists, readers; `table.py`: cell means, plot → climate cell, derived variables, monthly aggregation; `checks.py`: checks of the table |
 
 | Other | Role |
@@ -51,6 +53,7 @@ uv run python download_climate.py              # AgERA5 + ERA5-Land → data/env
 
 # 2. Build the tables (output/ is not in git)
 uv run python nbi_to_forecast_table.py         # → output/nbi_forecast.csv (seconds)
+uv run python missing_data_report.py           # → ../missing_data/ (seconds; prints the numbers of its README)
 uv run python environment_to_forcing_table.py  # → output/nbi_environment.csv (about 1 min)
 uv run python climate_to_forcing_table.py      # → output/nbi_climate.csv (about 2 min, about 4 GB of memory)
 ```
@@ -133,13 +136,13 @@ Source: Stichting Probos, public NBI databases. The Access database is the sourc
 
 ### Inventory table
 
-- One row per plot × survey × species. A species absent from a survey has no row (no zero rows). Plot-level values are repeated on each species row. `year` is the year of the survey date. `species_code` is the NBI code (`lookup_NBI7_Boomsoort`).
+- One row per plot × survey × species with living trees. A species absent from a survey has no row, except on permanent plots: a species whose NBI6 trees were all harvested or died by NBI7 gets an NBI7 row with 0 stems, so that its harvest and mortality have a row (318 rows on 227 plots, 26 of them without any living tree). On these rows basal area and volume growth are 0, DBH and DBH growth NA, recruitment 0 (NA where the NBI7 forest area is 0). `year`, `permanent` and `plot_area_ha` are plot values, repeated on each species row; every other value is per species. `year` is the year of the survey date. `species_code` is the NBI code (`lookup_NBI7_Boomsoort`).
 - **Living trees:** NBI6 tree class 1–3, NBI7 class 1–4 (class 4 is "dead" in NBI6 but "suppressed" in NBI7), DBH ≥ 5 cm.
 - **Plot-size standardisation.** NBI tree plots are circles of 5–20 m radius, chosen so that about 20 trees ≥ 5 cm fall inside; at stand edges only the forested part counts (`plot_area_ha`). Every plot is put on one reference patch of **0.1257 ha** (the 20 m circle). Each tallied tree becomes `round(stems_per_ha × 0.1257)` identical copies, where `stems_per_ha` = 10,000 / plot area in m² (NBI7 `stems_per_ha`, NBI6 `NstamHA`). Rounding uses the largest-remainder method within each plot × species, so Σ copies = round(Σ stems_per_ha × 0.1257) and plot totals stay unbiased at every radius: the table reproduces the official plot basal area with median ratio 1.000. Trees tallied outside the current circle (`stems_per_ha` = 0) get 0 copies. `dbh_mean_cm` is the mean over the patch stems.
-- `volume_growth_m3_ha_yr` is the official plot value (NBI6 `Bijgroei_volume_m3_ha_jaar`, NBI7 `volume_growth_m3_ha_yr`).
+- `volume_growth_m3_ha_yr` is Σ tree volume increment × `stems_per_ha` over the living trees of the species (NBI6 `Bijgroei_Volume_m3`, NBI7 `volume_increment_m3`: m³/yr per tree, given for living trees only). Over a plot this adds up to the official plot value (NBI6 `Bijgroei_volume_m3_ha_jaar`, NBI7 `volume_growth_m3_ha_yr`) on every plot, within 0.03 m³/ha/yr. It is NA where the official value is NA (3 NBI7 plots of stand form 95).
 - **Dynamic variables** (DBH growth, recruitment, harvest, mortality) exist only on NBI7 rows of permanent plots (`data_permanent_NBI6_NBI7`). They are **NA, never 0**, on all NBI6 rows and on non-permanent plots, where trees cannot be re-identified.
 - **DBH growth:** survivors only, DBH(NBI7) − DBH(NBI6).
-- **Harvest:** NBI6-living trees with NBI7 fate code 1 or 11. **Mortality:** NBI6-living trees with fate code 2, 3, 8 or 9 (removed), or NBI7 tree class 5 (standing dead). NBI7 tree classes broken stem (6), lying stem (7) and lying pieces (8) are not counted. Both use the tree's NBI6 weight.
+- **Harvest:** NBI6-living trees with NBI7 fate code 1 or 11. **Mortality:** NBI6-living trees with fate code 2, 3, 8 or 9 (removed), or NBI7 tree class 5 (standing dead). NBI7 tree classes broken stem (6), lying stem (7) and lying pieces (8) are not counted. Both are per species and use the tree's NBI6 weight and NBI6 species code (the tree as it was when living; 18 of 4,883 such trees have another code in NBI7), so that per species NBI6 stems − harvest − mortality + recruits ≈ NBI7 stems.
 - **Recruitment:** new trees ≥ 5 cm inside the smaller of the NBI6 and NBI7 circles, divided by that circle's area × the NBI7 forest share, so that a circle that grew does not turn existing trees into recruits. Ingrowth is not back-modelled.
 
 ### Environmental table

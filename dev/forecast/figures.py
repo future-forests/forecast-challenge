@@ -23,17 +23,17 @@ DISTRIBUTION_GROUPS = (
       ("DBH max", "dbh_max_cm", "species"))),
     ("basal_area", "Basal area (m²/ha, species)",
      (("Basal area", "basal_area_m2_ha", "species"),)),
-    ("volume_growth", "Volume growth (m³/ha/yr, plot)",
-     (("Volume growth", "volume_growth_m3_ha_yr", "plot"),)),
+    ("volume_growth", "Volume growth (m³/ha/yr, species)",
+     (("Volume growth", "volume_growth_m3_ha_yr", "species"),)),
     ("dbh_growth", "DBH growth NBI6→NBI7 (cm, species)",
      (("DBH growth min", "dbh_growth_min_cm", "species"),
       ("DBH growth mean", "dbh_growth_mean_cm", "species"),
       ("DBH growth max", "dbh_growth_max_cm", "species"))),
     ("recruitment", "Recruitment NBI6→NBI7 (stems/ha, species)",
      (("Recruitment", "recruitment_stems_ha", "species"),)),
-    ("harvest_mortality", "Harvest / mortality NBI6→NBI7 (stems on patch, plot)",
-     (("Harvest", "harvest_stems_patch", "plot"),
-      ("Mortality", "mortality_stems_patch", "plot"))),
+    ("harvest_mortality", "Harvest / mortality NBI6→NBI7 (stems on patch, species)",
+     (("Harvest", "harvest_stems_patch", "species"),
+      ("Mortality", "mortality_stems_patch", "species"))),
 )
 SURVEY_COLORS = {"NBI6": "#2a78d6", "NBI7": "#eb6834"}  # categorical slots 1, 2
 

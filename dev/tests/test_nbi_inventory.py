@@ -13,6 +13,7 @@ from nbi.inventory import (
     load_nbi7_trees,
     load_permanent_plots,
     load_replacement_plots,
+    load_stand_forms,
     normalize_id,
     parse_survey_date,
     plot_id_sort_key,
@@ -62,17 +63,19 @@ def test_table_columns():
 
 # ---- loaders: hand-made exports ---------------------------------------------------
 TREE_COLUMNS = ["survey", "plot_id", "tree_number", "species_code", "diameter_mm",
-                "tree_class", "distance_m", "stems_per_ha", "is_living"]
+                "tree_class", "distance_m", "stems_per_ha", "volume_increment_m3_yr",
+                "is_living"]
 
 
 def test_load_nbi6_trees(tmp_path):
     path = tmp_path / "NBI6_boomgegevens.csv"
     path.write_text(
-        "plotnummer,boomnummer,boomsoort,boomklasse,afstand,NstamHA,diameter_mm\n"
-        "12.0,1,FS,1,55,79.6,120\n"  # living
-        "12.0,2,FS,4,60,79.6,300\n"  # class 4 = dead in NBI6
-        "12.0,3,QR,2,70,79.6,49\n"  # below the 5 cm tally threshold
-        "12.0,4,QR,,80,79.6,200\n"  # class missing → not living
+        "plotnummer,boomnummer,boomsoort,boomklasse,afstand,NstamHA,diameter_mm,"
+        "Bijgroei_Volume_m3\n"
+        "12.0,1,FS,1,55,79.6,120,0.004\n"  # living
+        "12.0,2,FS,4,60,79.6,300,\n"  # class 4 = dead in NBI6
+        "12.0,3,QR,2,70,79.6,49,\n"  # below the 5 cm tally threshold
+        "12.0,4,QR,,80,79.6,200,\n"  # class missing → not living
     )
     trees = load_nbi6_trees(path)
     assert list(trees.columns) == TREE_COLUMNS  # no n_copies yet: forecast_table.add_patch_copies
@@ -80,21 +83,24 @@ def test_load_nbi6_trees(tmp_path):
     assert (trees["plot_id"] == "12").all()
     assert trees["is_living"].tolist() == [True, False, False, False]
     assert trees["distance_m"].tolist() == [5.5, 6.0, 7.0, 8.0]  # dm → m
+    assert trees["volume_increment_m3_yr"].tolist()[0] == 0.004
+    assert trees["volume_increment_m3_yr"].isna().tolist() == [False, True, True, True]
 
 
 def test_load_nbi7_trees(tmp_path):
     path = tmp_path / "NBI7_boomgegevens.csv"
     path.write_text(
         "plot_number,tree_number,tree_species,**tree_class,distance,stems_per_ha,"
-        "diameter_mm,harvest_status\n"
-        "12,1,FS,4,55,79.6,300,\n"  # class 4 = suppressed, alive in NBI7
-        "12,2,FS,5,60,0,250,2\n"  # standing dead, outside the circle
+        "diameter_mm,harvest_status,**volume_increment_m3\n"
+        "12,1,FS,4,55,79.6,300,,0.01\n"  # class 4 = suppressed, alive in NBI7
+        "12,2,FS,5,60,0,250,2,\n"  # standing dead, outside the circle
     )
     trees = load_nbi7_trees(path)
     assert list(trees.columns) == [*TREE_COLUMNS, "harvest_status"]
     assert trees["is_living"].tolist() == [True, False]
     assert str(trees["harvest_status"].dtype) == "Int64"
     assert trees["harvest_status"].isna().tolist() == [True, False]
+    assert trees["volume_increment_m3_yr"].isna().tolist() == [False, True]
 
 
 def test_load_plots(tmp_path):
@@ -114,6 +120,17 @@ def test_load_plots(tmp_path):
     assert p6["year"].tolist()[0] == 2013 and p6["year"].isna().tolist() == [False, True]
     assert p6["plot_area_ha"].round(6).tolist() == [0.125664, 0.031416]  # dm² → ha
     assert p7["year"].tolist() == [2019]
+
+
+def test_load_stand_forms(tmp_path):
+    nbi6 = tmp_path / "NBI6_plotmetingen.csv"
+    nbi6.write_bytes("plotnummer,verschijningsvorm,opmerking\n12.0,1a.1.1,één\n13,95,\n"
+                     .encode("latin-1"))  # Latin-1 like the NBI6 export
+    nbi7 = tmp_path / "NBI7_plotmetingen.csv"
+    nbi7.write_text("plot_number,stand_form\n12,92\n")
+    forms = load_stand_forms(nbi6, nbi7)
+    assert forms.values.tolist() == [["NBI6", "12", "1a.1.1"], ["NBI6", "13", "95"],
+                                     ["NBI7", "12", "92"]]
 
 
 def test_load_permanent_plots(tmp_path):

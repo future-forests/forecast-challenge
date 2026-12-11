@@ -71,7 +71,9 @@ def aggregate_species_state(trees):
     Living trees inside the circle, on the 0.1257 ha reference patch.
 
     One row per (survey, plot_id, species_code) with ≥ 1 copy. DBH mean and
-    basal area are over the virtual (copied) trees.
+    basal area are over the virtual (copied) trees. Volume growth uses the
+    NBI expansion factor, as the official plot value does, so the species
+    values of a plot add up to that value.
     """
     live = trees[trees["is_living"] & (trees["n_copies"] > 0)].copy()
     live["dbh_cm"] = live["diameter_mm"] / 10.0
@@ -79,6 +81,8 @@ def aggregate_species_state(trees):
     # Copy-weighted sums; min / max are over tallied trees (copies don't change them).
     live["w_dbh"] = live["n_copies"] * live["dbh_cm"]
     live["w_ba"] = live["n_copies"] * live["ba_m2"]
+    # m³/yr per tree × trees/ha; a tree without increment adds 0, as in the official value
+    live["w_vol"] = live["stems_per_ha"] * live["volume_increment_m3_yr"]
     out = (
         live.groupby(["survey", "plot_id", "species_code"])
         .agg(
@@ -87,6 +91,7 @@ def aggregate_species_state(trees):
             dbh_max_cm=("dbh_cm", "max"),
             w_dbh=("w_dbh", "sum"),
             w_ba=("w_ba", "sum"),
+            volume_growth_m3_ha_yr=("w_vol", "sum"),
         )
         .reset_index()
     )
@@ -116,16 +121,17 @@ def aggregate_dbh_growth(nbi6, nbi7, permanent):
     return out.drop(columns=["w_g", "w"])
 
 
-def aggregate_recruitment(nbi6, nbi7, plots, permanent):
+def aggregate_recruitment(nbi6, nbi7, plots, rows):
     """
     New living NBI7 trees (tree_number absent from NBI6) inside the smaller of
-    the two circles, in stems/ha over the NBI6 → NBI7 interval:
+    the two circles, in stems/ha over the NBI6 → NBI7 interval, for each
+    plot × species of rows (the NBI7 rows of permanent plots):
 
         n_new(dist ≤ min(r6, r7)) / (π min(r6, r7)² × forest share NBI7)
 
     Forest share = NBI7 plot area / nominal NBI7 circle (edge plots < 1).
-    Ingrowth is not back-modelled. 0 for species present without recruits;
-    NA where a radius is missing.
+    Ingrowth is not back-modelled. 0 for a species without recruits; NA
+    where a radius is missing or the NBI7 forest area is 0.
     """
     r = plots.pivot(index="plot_id", columns="survey", values="radius_m")
     a7 = plots[plots["survey"] == "NBI7"].set_index("plot_id")["plot_area_ha"]
@@ -138,7 +144,7 @@ def aggregate_recruitment(nbi6, nbi7, plots, permanent):
     geo["share"] = (a7.reindex(geo.index) / circle7_ha).clip(upper=1.0)
     geo["area_ha"] = math.pi * geo["r_min"] ** 2 / M2_PER_HA * geo["share"]
 
-    live7 = nbi7[nbi7["is_living"] & nbi7["plot_id"].isin(permanent)].copy()
+    live7 = nbi7[nbi7["is_living"] & nbi7["plot_id"].isin(set(rows["plot_id"]))].copy()
     # All NBI6 tree numbers, any class or DBH: a tree already tallied in NBI6
     # (even dead or < 5 cm) is not a recruit.
     old = set(zip(nbi6["plot_id"], nbi6["tree_number"]))
@@ -146,20 +152,21 @@ def aggregate_recruitment(nbi6, nbi7, plots, permanent):
     live7 = live7.join(geo[["r_min"]], on="plot_id")
     live7["is_recruit"] = live7["is_new"] & (live7["distance_m"] <= live7["r_min"])
     # Raw tree counts, not copies: the area is the actual sampled area.
-    out = (
-        live7.groupby(["plot_id", "species_code"])["is_recruit"].sum()
-        .rename("n_recruits").reset_index()
-        .join(geo[["area_ha"]], on="plot_id")
-    )
+    n_recruits = live7.groupby(["plot_id", "species_code"])["is_recruit"].sum()
+    out = rows[["plot_id", "species_code"]].reset_index(drop=True)
+    keys = pd.MultiIndex.from_frame(out)
+    out["n_recruits"] = n_recruits.reindex(keys).fillna(0).to_numpy()
+    out = out.join(geo[["area_ha"]], on="plot_id")
     out["recruitment_stems_ha"] = out["n_recruits"] / out["area_ha"].where(out["area_ha"] > 0)
     return out[["plot_id", "species_code", "recruitment_stems_ha"]]
 
 
 def aggregate_harvest_mortality(nbi6, nbi7, permanent):
     """
-    Plot level: NBI6-living trees harvested or dead by NBI7, as copies on the
-    reference patch using the NBI6 weight. 0 on permanent plots without such
-    trees.
+    NBI6-living trees of permanent plots harvested or dead by NBI7, per plot ×
+    species, as copies on the reference patch using the NBI6 weight. One row
+    per plot × species with at least one such copy (the other NBI7 rows of
+    permanent plots get 0 in build_forecast_table).
 
     harvest   = fate code in HARVEST_STATUS_CODES (removed)
     mortality = fate code in MORTALITY_STATUS_CODES (dead, removed)
@@ -168,8 +175,10 @@ def aggregate_harvest_mortality(nbi6, nbi7, permanent):
     # All NBI7 records, not only living ones: harvested and dead trees are
     # kept in NBI7 with their fate code / class.
     t7 = nbi7[["plot_id", "tree_number", "harvest_status", "tree_class"]]
-    # NBI6 weight: a removed tree has no meaningful NBI7 expansion factor.
-    t6 = nbi6[nbi6["is_living"]][["plot_id", "tree_number", "n_copies"]]
+    # NBI6 weight and species: the tree as it was when living, so that per
+    # species NBI6 stems − harvest − mortality + recruits ≈ NBI7 stems.
+    t6 = nbi6[nbi6["is_living"] & nbi6["plot_id"].isin(permanent)][
+        ["plot_id", "tree_number", "species_code", "n_copies"]]
     m = t7.merge(t6, on=["plot_id", "tree_number"])
     harvested = m["harvest_status"].isin(HARVEST_STATUS_CODES).fillna(False).astype(bool)
     dead = (
@@ -178,47 +187,67 @@ def aggregate_harvest_mortality(nbi6, nbi7, permanent):
     )
     if (harvested & dead).any():
         raise ValueError("A tree is counted as both harvested and dead")
-    m["h"] = m["n_copies"] * harvested
-    m["d"] = m["n_copies"] * dead
-    sums = m.groupby("plot_id")[["h", "d"]].sum()
-    # Index on all permanent plots so plots without events get 0, not NA.
-    out = pd.DataFrame(index=sorted(permanent))
-    out.index.name = "plot_id"
-    out["harvest_stems_patch"] = sums["h"].reindex(out.index).fillna(0).astype(int)
-    out["mortality_stems_patch"] = sums["d"].reindex(out.index).fillna(0).astype(int)
+    m["harvest_stems_patch"] = m["n_copies"] * harvested
+    m["mortality_stems_patch"] = m["n_copies"] * dead
+    out = m.groupby(["plot_id", "species_code"])[
+        ["harvest_stems_patch", "mortality_stems_patch"]].sum()
+    out = out[(out > 0).any(axis=1)].astype(int)
     return out.reset_index()
+
+
+def removed_species_rows(state, removals):
+    """
+    NBI7 rows for the species that lost trees to harvest or mortality but
+    have no living tree left on the plot at NBI7 (e.g. a clear-cut plot):
+    0 stems, 0 basal area, 0 volume growth, DBH NA. Without these rows the
+    removals of such a species would have no row to go on.
+    """
+    living7 = state.loc[state["survey"] == "NBI7", ["plot_id", "species_code"]]
+    keys = removals[["plot_id", "species_code"]].merge(living7, how="left", indicator=True)
+    gone = keys.loc[keys["_merge"] == "left_only", ["plot_id", "species_code"]]
+    return gone.assign(survey="NBI7", n_stems_patch=0, basal_area_m2_ha=0.0,
+                       volume_growth_m3_ha_yr=0.0)
 
 
 # ---- table --------------------------------------------------------------------
 def build_forecast_table(nbi6_trees, nbi7_trees, plots, permanent):
     """
-    Long table: one row per (plot_id, survey, species_code) present. Trees
-    must carry n_copies (add_patch_copies).
+    Long table: one row per (plot_id, survey, species_code) with living trees,
+    plus on permanent plots one NBI7 row with 0 stems per species whose trees
+    were all harvested or died (removed_species_rows). Trees must carry
+    n_copies (add_patch_copies).
     """
     trees = pd.concat([nbi6_trees, nbi7_trees], ignore_index=True)
-    table = aggregate_species_state(trees)
+    state = aggregate_species_state(trees)
+    removals = aggregate_harvest_mortality(nbi6_trees, nbi7_trees, permanent)
+    table = pd.concat([state, removed_species_rows(state, removals)], ignore_index=True)
+    plot_vars = plots[["survey", "plot_id", "year", "plot_area_ha", "volume_growth_m3_ha_yr"]]
     table = table.merge(
-        plots[["survey", "plot_id", "year", "plot_area_ha", "volume_growth_m3_ha_yr"]],
+        plot_vars.rename(columns={"volume_growth_m3_ha_yr": "plot_volume_growth"}),
         on=["survey", "plot_id"], how="left",
     )
+    # Species volume growth adds up to the official plot value: NA where that is NA.
+    table.loc[table["plot_volume_growth"].isna(), "volume_growth_m3_ha_yr"] = np.nan
     table["permanent"] = table["plot_id"].isin(permanent)
+    has_dynamics = (table["survey"] == "NBI7") & table["permanent"]
 
     # Outer: a species can have recruits but no survivors, or the reverse.
-    # Left merge onto the state table: dynamics only land on existing rows.
+    # Left merge onto the table: dynamics only land on existing rows.
     dyn = (
         aggregate_dbh_growth(nbi6_trees, nbi7_trees, permanent)
-        .merge(aggregate_recruitment(nbi6_trees, nbi7_trees, plots, permanent),
+        .merge(aggregate_recruitment(nbi6_trees, nbi7_trees, plots,
+                                     table.loc[has_dynamics]),
                on=["plot_id", "species_code"], how="outer")
+        .merge(removals, on=["plot_id", "species_code"], how="outer")
         .assign(survey="NBI7")
     )
     table = table.merge(dyn, on=["survey", "plot_id", "species_code"], how="left")
-    # Harvest / mortality are plot level: repeated on every species row.
-    hm = aggregate_harvest_mortality(nbi6_trees, nbi7_trees, permanent).assign(survey="NBI7")
-    table = table.merge(hm, on=["survey", "plot_id"], how="left")
     # Dynamics only for NBI7 rows on permanent plots; NBI6 rows are NA (never 0).
     has_dynamics = (table["survey"] == "NBI7") & table["permanent"]
+    events = ["harvest_stems_patch", "mortality_stems_patch"]
+    table.loc[has_dynamics, events] = table.loc[has_dynamics, events].fillna(0)
     table.loc[~has_dynamics, DYNAMIC_COLUMNS] = np.nan
-    for col in ("harvest_stems_patch", "mortality_stems_patch", "year"):
+    for col in (*events, "year"):
         table[col] = table[col].astype("Int64")  # nullable int: keeps NA
     table["plot_sort"] = table["plot_id"].map(plot_id_sort_key)  # plot_id is a string
     table = table.sort_values(["plot_sort", "survey", "species_code"])

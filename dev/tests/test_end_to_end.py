@@ -14,8 +14,8 @@ import pytest
 import nbi_to_forecast_table as entry
 
 # SHA-256 of output/nbi_forecast.csv built from the full NBI tables in data/
-# (21,030 rows); the same file as the one published on Zenodo.
-FULL_TABLE_SHA256 = "ce8126921e153c89e96028cfea506b5dc7980acaf6a3f2de72bb7dc572dc598f"
+# (21,348 rows).
+FULL_TABLE_SHA256 = "d0b203474aecc56d47ddf6f7eee0adaf7601d9fde254c36787b802582faab7bb"
 
 
 @pytest.fixture

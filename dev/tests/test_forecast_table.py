@@ -16,6 +16,7 @@ from forecast.table import (
     aggregate_species_state,
     build_forecast_table,
     copies_on_patch,
+    removed_species_rows,
 )
 from nbi.inventory import (
     DYNAMIC_COLUMNS,
@@ -36,9 +37,11 @@ def stems_per_ha(radius_m):
 
 def trees(survey, rows, columns=("plot_id", "tree_number", "species_code", "diameter_mm",
                                  "tree_class", "distance_m", "stems_per_ha", "is_living")):
-    """Hand-made trees in the common schema of nbi_inventory."""
+    """Hand-made trees in the common schema of nbi_inventory (no volume increment unless given)."""
     df = pd.DataFrame(rows, columns=list(columns))
     df.insert(0, "survey", survey)
+    if "volume_increment_m3_yr" not in df.columns:
+        df["volume_increment_m3_yr"] = np.nan
     return df
 
 
@@ -100,6 +103,24 @@ def test_species_state():
     assert row["basal_area_m2_ha"] == pytest.approx(1.0625)
 
 
+def test_species_volume_growth_adds_up_to_the_plot_value():
+    # 10 m circle: each tree stands for 31.83 trees/ha. Volume growth is
+    # increment × stems_per_ha (not copies), like the official plot value:
+    # FS 0.01 + 0.02 m³/yr → 0.955 m³/ha/yr; QR has a tree without increment
+    # (adds 0) and one with 0.03 → 0.955. The dead tree is left out.
+    sph = stems_per_ha(10)
+    t = trees("NBI7", [
+        ("1", "1", "FS", 200, 1, 2.0, sph, True),
+        ("1", "2", "FS", 300, 1, 3.0, sph, True),
+        ("1", "3", "QR", 300, 1, 3.0, sph, True),
+        ("1", "4", "QR", 300, 1, 3.0, sph, True),
+        ("1", "5", "QR", 300, 5, 3.0, sph, False),
+    ]).assign(n_copies=4, volume_increment_m3_yr=[0.01, 0.02, np.nan, 0.03, 0.05])
+    vol = aggregate_species_state(t).set_index("species_code")["volume_growth_m3_ha_yr"]
+    assert vol["FS"] == pytest.approx(0.03 * sph)
+    assert vol["QR"] == pytest.approx(0.03 * sph)
+
+
 # ---- dynamics -------------------------------------------------------------------
 def test_dbh_growth_of_survivors():
     # Plot 1 is permanent: trees 1 and 2 survive; tree 3 was dead in NBI6 (class 4);
@@ -151,40 +172,112 @@ def test_recruitment():
                          math.pi * 10**2 / 1e4, math.pi * 10**2 / 2 / 1e4,
                          np.nan, math.pi * 10**2 / 1e4],
     })
-    out = aggregate_recruitment(nbi6, nbi7, plots, permanent={"1", "2", "3"})
+    # Rows asked for: the NBI7 rows of permanent plots, here with LA, a species
+    # without living NBI7 trees (a 0-stem row): recruitment 0.
+    rows = pd.DataFrame({"plot_id": ["1", "1", "1", "2", "3"],
+                         "species_code": ["FS", "QR", "LA", "FS", "FS"]})
+    out = aggregate_recruitment(nbi6, nbi7, plots, rows)
+    assert out[["plot_id", "species_code"]].values.tolist() == rows.values.tolist()
     rec = out.set_index(["plot_id", "species_code"])["recruitment_stems_ha"]
     assert rec["1", "FS"] == pytest.approx(1 / (math.pi * 10**2 / 1e4))  # 31.8 stems/ha
     assert rec["1", "QR"] == 0
+    assert rec["1", "LA"] == 0
     assert rec["2", "FS"] == pytest.approx(1 / (math.pi * 10**2 / 2 / 1e4))  # 63.7 stems/ha
     assert np.isnan(rec["3", "FS"])
 
 
-def test_harvest_and_mortality():
+def test_harvest_and_mortality_per_species():
     # Plot 1, NBI6-living trees with their NBI6 copies:
-    #   1: fate 1 (felled)            → harvest 2
-    #   2: fate 8 (windthrow)         → mortality 3
-    #   3: NBI7 class 5 (standing dead) → mortality 1
-    #   4: NBI7 class 6 (broken stem)  → not counted
-    #   5: fate 1, but dead in NBI6    → not counted
-    # Plot 2 is permanent without events: 0, not NA.
+    #   1: FS, fate 1 (felled)              → FS harvest 2
+    #   2: QR, fate 8 (windthrow)           → QR mortality 3 (NBI6 code, though NBI7 says QP)
+    #   3: FS, NBI7 class 5 (standing dead) → FS mortality 1
+    #   4: FS, NBI7 class 6 (broken stem)   → not counted
+    #   5: FS, fate 1, but dead in NBI6     → not counted
+    # Plot 2 is permanent without events: no row (0 is filled in by the table).
+    # Plot 3 is not permanent: its felled tree is not counted.
     nbi6 = trees("NBI6", [
         ("1", "1", "FS", 200, 1, 2.0, 0, True),
-        ("1", "2", "FS", 200, 1, 2.0, 0, True),
+        ("1", "2", "QR", 200, 1, 2.0, 0, True),
         ("1", "3", "FS", 200, 1, 2.0, 0, True),
         ("1", "4", "FS", 200, 1, 2.0, 0, True),
         ("1", "5", "FS", 200, 4, 2.0, 0, False),
-    ]).assign(n_copies=[2, 3, 1, 1, 4])
+        ("2", "1", "FS", 200, 1, 2.0, 0, True),
+        ("3", "1", "FS", 200, 1, 2.0, 0, True),
+    ]).assign(n_copies=[2, 3, 1, 1, 4, 1, 1])
     nbi7 = trees("NBI7", [
         ("1", "1", "FS", 200, 1, 2.0, 0, False),
-        ("1", "2", "FS", 200, 7, 2.0, 0, False),
+        ("1", "2", "QP", 200, 7, 2.0, 0, False),
         ("1", "3", "FS", 200, 5, 2.0, 0, False),
         ("1", "4", "FS", 200, 6, 2.0, 0, False),
         ("1", "5", "FS", 200, 1, 2.0, 0, False),
-    ]).assign(harvest_status=pd.array([1, 8, pd.NA, pd.NA, 1], dtype="Int64"),
-              tree_class=pd.array([1, 7, 5, 6, 1], dtype="Int64"))
-    out = aggregate_harvest_mortality(nbi6, nbi7, permanent={"1", "2"}).set_index("plot_id")
-    assert out.loc["1"].tolist() == [2, 4]
-    assert out.loc["2"].tolist() == [0, 0]
+        ("2", "1", "FS", 210, 1, 2.0, 0, True),
+        ("3", "1", "FS", 200, 0, 2.0, 0, False),
+    ]).assign(harvest_status=pd.array([1, 8, pd.NA, pd.NA, 1, pd.NA, 1], dtype="Int64"),
+              tree_class=pd.array([1, 7, 5, 6, 1, 1, 0], dtype="Int64"))
+    out = aggregate_harvest_mortality(nbi6, nbi7, permanent={"1", "2"})
+    assert out.values.tolist() == [["1", "FS", 2, 1], ["1", "QR", 0, 3]]
+    assert list(out.columns) == ["plot_id", "species_code",
+                                 "harvest_stems_patch", "mortality_stems_patch"]
+
+
+def test_removed_species_rows():
+    # QR lost all its trees on plot 1 (no living NBI7 row): a 0-stem row.
+    # FS still has living trees: it keeps its own row.
+    state = pd.DataFrame({"survey": ["NBI6", "NBI6", "NBI7"], "plot_id": ["1", "1", "1"],
+                          "species_code": ["FS", "QR", "FS"]})
+    removals = pd.DataFrame({"plot_id": ["1", "1"], "species_code": ["FS", "QR"],
+                             "harvest_stems_patch": [2, 0], "mortality_stems_patch": [1, 3]})
+    rows = removed_species_rows(state, removals)
+    assert rows[["survey", "plot_id", "species_code", "n_stems_patch", "basal_area_m2_ha",
+                 "volume_growth_m3_ha_yr"]].values.tolist() == [["NBI7", "1", "QR", 0, 0.0, 0.0]]
+
+
+def test_table_gets_zero_stem_rows_for_removed_species():
+    # Two permanent plots, 20 m circles (1 copy per tree).
+    # Plot 1: LA (tree 3) is felled, FS survives → NBI7 LA row with 0 stems.
+    # Plot 2: its only tree is felled, the NBI7 forest area is 0 (cleared)
+    #         → NBI7 FS row with 0 stems; recruitment NA (no forest area).
+    #         Its NBI6 official volume growth is NA → NA on its species rows.
+    sph = stems_per_ha(20)
+    nbi6 = trees("NBI6", [
+        ("1", "1", "FS", 200, 1, 2.0, sph, True),
+        ("1", "2", "FS", 250, 1, 3.0, sph, True),
+        ("1", "3", "LA", 300, 1, 4.0, sph, True),
+        ("2", "1", "FS", 300, 1, 2.0, sph, True),
+    ]).assign(volume_increment_m3_yr=[0.01, 0.02, 0.03, 0.04])
+    nbi7 = trees("NBI7", [
+        ("1", "1", "FS", 230, 1, 2.0, sph, True),
+        ("1", "2", "FS", 260, 1, 3.0, sph, True),
+        ("1", "3", "LA", np.nan, 0, 4.0, np.nan, False),
+        ("2", "1", "FS", np.nan, 0, 2.0, np.nan, False),
+    ]).assign(harvest_status=pd.array([pd.NA, pd.NA, 1, 1], dtype="Int64"),
+              tree_class=pd.array([1, 1, 0, 0], dtype="Int64"))
+    full = math.pi * 20**2 / 1e4
+    plots = pd.DataFrame({
+        "survey": ["NBI6", "NBI7", "NBI6", "NBI7"], "plot_id": ["1", "1", "2", "2"],
+        "year": pd.array([2013, 2019, 2013, 2019], dtype="Int64"),
+        "plot_area_ha": [full, full, full, 0.0], "radius_m": [20.0, 20.0, 20.0, 5.0],
+        "volume_growth_m3_ha_yr": [0.5, 0.3, np.nan, 0.0],
+    })
+    table = build_forecast_table(add_patch_copies(nbi6), add_patch_copies(nbi7), plots,
+                                 permanent={"1", "2"})
+    t = table.set_index(["plot_id", "survey", "species_code"])
+    assert t.index.tolist() == [("1", "NBI6", "FS"), ("1", "NBI6", "LA"), ("1", "NBI7", "FS"),
+                                ("1", "NBI7", "LA"), ("2", "NBI6", "FS"), ("2", "NBI7", "FS")]
+    la = t.loc[("1", "NBI7", "LA")]
+    assert (la["n_stems_patch"], la["basal_area_m2_ha"], la["volume_growth_m3_ha_yr"]) == (0, 0, 0)
+    assert (la["harvest_stems_patch"], la["mortality_stems_patch"]) == (1, 0)
+    assert la["recruitment_stems_ha"] == 0 and la["year"] == 2019
+    assert la[["dbh_mean_cm", "dbh_growth_mean_cm"]].isna().all()
+    fs = t.loc[("1", "NBI7", "FS")]
+    assert fs[["n_stems_patch", *DYNAMIC_COLUMNS[-2:]]].tolist() == [2, 0, 0]
+    cleared = t.loc[("2", "NBI7", "FS")]
+    assert (cleared["n_stems_patch"], cleared["harvest_stems_patch"]) == (0, 1)
+    assert np.isnan(cleared["recruitment_stems_ha"]) and cleared["plot_area_ha"] == 0
+    assert np.isnan(t.loc[("2", "NBI6", "FS"), "volume_growth_m3_ha_yr"])
+    assert t.loc[("1", "NBI6", "LA"), "volume_growth_m3_ha_yr"] == pytest.approx(0.03 * sph)
+    nbi6_rows = table[table["survey"] == "NBI6"]
+    assert nbi6_rows[DYNAMIC_COLUMNS].isna().all().all()
 
 
 def test_a_tree_cannot_be_both_harvested_and_dead():

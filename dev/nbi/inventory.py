@@ -41,6 +41,18 @@ MORTALITY_STATUS_CODES = frozenset({2, 3, 8, 9})
 # 5 = standing dead. Lying (7, 8) and broken stem (6) are not counted.
 MORTALITY_TREE_CLASSES_NBI7 = frozenset({5})
 
+# ---- stand form (lookup_NBI7_Verschijningsvorm) -------------------------------
+# Codes 91–96: the point was not measured as forest; the NBI7 database sets
+# all measurement fields of these plots to N/A (NBI7 README, July 2024).
+STAND_FORMS_NOT_MEASURED = {
+    "91": "not forest",
+    "92": "no permission",
+    "93": "inaccessible",
+    "94": "not visited",
+    "95": "deforested",
+    "96": "not in selection",
+}
+
 SURVEY_DATE_FORMATS = ("%m/%d/%y %H:%M:%S", "%m/%d/%Y %H:%M:%S")
 
 # ---- columns of the forecast table (definitions: zenodo/README.md) -----------
@@ -122,7 +134,7 @@ def _standardise_trees(df, survey):
     df["survey"] = survey
     df["plot_id"] = df["plot_id"].map(normalize_id)
     df["tree_number"] = df["tree_number"].map(normalize_id)
-    for col in ("diameter_mm", "distance_dm", "stems_per_ha"):
+    for col in ("diameter_mm", "distance_dm", "stems_per_ha", "volume_increment_m3_yr"):
         df[col] = pd.to_numeric(df[col], errors="coerce")
     df["tree_class"] = _to_int(df["tree_class"])
     df["distance_m"] = df["distance_dm"] / 10.0  # distance to plot centre
@@ -132,7 +144,8 @@ def _standardise_trees(df, survey):
         & (df["diameter_mm"] >= MIN_DBH_MM).fillna(False).astype(bool)
     )
     keep = ["survey", "plot_id", "tree_number", "species_code", "diameter_mm",
-            "tree_class", "distance_m", "stems_per_ha", "is_living"]
+            "tree_class", "distance_m", "stems_per_ha", "volume_increment_m3_yr",
+            "is_living"]
     if "harvest_status" in df.columns:
         df["harvest_status"] = _to_int(df["harvest_status"])
         keep.append("harvest_status")
@@ -149,6 +162,9 @@ def load_nbi6_trees(path=NBI6_TREES):
         "boomklasse": "tree_class",
         "afstand": "distance_dm",
         "NstamHA": "stems_per_ha",  # per-tree expansion factor, 0 outside the circle
+        # per-tree annual volume increment (m³/yr), living trees only;
+        # Σ increment × stems_per_ha = official plot volume growth (m³/ha/yr)
+        "Bijgroei_Volume_m3": "volume_increment_m3_yr",
     })
     return _standardise_trees(df, "NBI6")
 
@@ -161,6 +177,7 @@ def load_nbi7_trees(path=NBI7_TREES):
         "tree_species": "species_code",
         "**tree_class": "tree_class",  # header as spelled in the NBI7 export
         "distance": "distance_dm",
+        "**volume_increment_m3": "volume_increment_m3_yr",  # as NBI6 Bijgroei_Volume_m3
     })
     return _standardise_trees(df, "NBI7")
 
@@ -196,6 +213,21 @@ def load_nbi7_plots(path=NBI7_PLOTS):
     df = df.rename(columns={"plot_number": "plot_id",
                             "survey_datetime": "survey_date"})
     return _standardise_plots(df, "NBI7")
+
+
+def load_stand_forms(nbi6_path=NBI6_PLOTS, nbi7_path=NBI7_PLOTS):
+    """Stand form of every plot of both plot tables: survey, plot_id, stand_form (text code)."""
+    nbi6 = pd.read_csv(nbi6_path, usecols=["plotnummer", "verschijningsvorm"], dtype=str,
+                       encoding="latin-1")
+    nbi7 = pd.read_csv(nbi7_path, usecols=["plot_number", "stand_form"], dtype=str)
+    frames = [
+        nbi6.set_axis(["plot_id", "stand_form"], axis=1).assign(survey="NBI6"),
+        nbi7.set_axis(["plot_id", "stand_form"], axis=1).assign(survey="NBI7"),
+    ]
+    df = pd.concat(frames, ignore_index=True)
+    df["plot_id"] = df["plot_id"].map(normalize_id)
+    df["stand_form"] = df["stand_form"].str.strip()
+    return df[["survey", "plot_id", "stand_form"]]
 
 
 def load_permanent_plots(path=PERMANENT_PLOTS):
