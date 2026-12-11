@@ -2,11 +2,11 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24829107.svg)](https://doi.org/10.5281/zenodo.24829107)
 
-The Future Forests Forecast Challenge tests forest-growth models on data they have not seen. Modelling groups forecast the next cycle of a National Forest Inventory (NFI) **before** its data are released, and the forecasts are scored against the new measurements.
+Predicting forest dynamics under climate change comes with many uncertainties, from climate and model structure to forest management. A robust way to test models is against data that are not yet available.  In this challenge, modelling groups forecast the next cycle of a National Forest Inventory (NFI) before its data are released, and the forecasts are then scored against the new measurements.
 
 ## Dutch Pilot
 
-The pilot, launching in December 2026, uses the Dutch NFI (Nederlandse Bosinventarisatie, NBI): about 3,000 forest plots with measurements from NBI-6 and NBI-7. Participants predict plot-level forest attributes at the target cycle (NBI-8), starting from the reference cycle (NBI-7) and any drivers observable before the reference-cycle date. Submissions are scored when NBI-8 is released.
+The pilot uses the Dutch NFI (NBI), with about 3,000 forest plots measured in the last two available inventories (NBI6 and NBI7). From these, participants forecast plot-level forest attributes for NBI8 (fieldwork 2022–2026), and the forecasts are scored once NBI8 is released.
 
 The challenge will later be extended to the NFIs of other countries.
 
@@ -22,7 +22,7 @@ The data are on Zenodo: [doi:10.5281/zenodo.24829107](https://doi.org/10.5281/ze
 
 (*) Plot coordinates are not shared, for privacy and legal reasons. Instead, we provide environmental data computed on the INSPIRE grid (`inspire_1km_cell`, ETRS89-LAEA) for each plot.
 
-Need another variable? Write an issue or send us an e-mail, and we will compute it for all plots.
+Need another variable? Write an [issue](https://github.com/future-forests/forecast-challenge/issues/new/choose) or send us an e-mail, and we will compute it for all plots.
 
 ## 2. Generate predictions
 
@@ -37,13 +37,13 @@ Submit one pair of files per model. You may submit several models. The `model_id
 | File | Content |
 |------|---------|
 | `<model_id>.csv.gz` | Predictions in **long format** (not wide like `nbi_forecast.csv`), with the columns `plot_id`, `species_code`, `year`, `variable`, `member`, `prediction` |
-| `<model_id>_description.txt` | The model; how it was initialised; how the members were generated (which sources of uncertainty they cover); **a mapping from your species to the species codes of the output** |
+| `<model_id>_description.txt` | Plain text, saved as UTF-8. The model; how it was initialised; how the members were generated (which sources of uncertainty they cover); **a mapping from your species to the species codes of the output** |
 
-- **Plots:** the 3,090 plots with NBI7 rows in `nbi_forecast.csv`.
+- **Plots:** the 3,090 plots with NBI6 and NBI7 rows in `nbi_forecast.csv`.
 - **Species:** `species_code` is the NBI species code, as in `nbi_forecast.csv`: 63 codes, listed with their scientific and Dutch names in [`species_codes.csv`](species_codes.csv) (from the NBI table `lookup_NBI7_Boomsoort`).
 - **Years:** every year 2022–2026.
 - **Variables** (names and units as in `nbi_forecast.csv`): `n_stems_patch`, `basal_area_m2_ha`, `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm`, `volume_growth_m3_ha_yr`, `dbh_growth_min_cm`, `dbh_growth_mean_cm`, `dbh_growth_max_cm`, `recruitment_stems_ha`, `mortality_stems_patch`, `harvest_stems_patch`.
-- **Uncertainty:** an ensemble of N runs. Each member is one complete run. `member` runs from 1 to N (use 1 if you give a single value).
+- **Uncertainty:** an ensemble of N runs, at most 100. Each member is one complete run. `member` runs from 1 to N (use 1 if you give a single value).
 
 [`example_submission/`](example_submission/) holds two complete synthetic examples, with invented plots and values: `AB1` (an ensemble of 5 members) and `CD2` (a single value). You can check your files with [`check_submission.py`](check_submission.py) (but this is not mandatory). It needs Python 3 only; give it one file, or a folder to check every `<model_id>.csv.gz` in it:
 
