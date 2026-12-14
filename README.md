@@ -47,12 +47,15 @@ Submit one pair of files per model. You may submit several models. The `model_id
 - **Variables** (names as in `nbi_forecast.csv`): `n_stems_ha`, `basal_area_m2_ha`, `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm`, `volume_growth_m3_ha_yr`, `dbh_growth_min_cm`, `dbh_growth_mean_cm`, `dbh_growth_max_cm`, `recruitment_stems_ha`, `mortality_stems_ha`, `harvest_stems_ha`; units are those of `nbi_forecast.csv`, except for DBH growth, recruitment, mortality and harvest: for year Y, these are **annual** values for year Y alone (cm/yr, stems/ha/yr)
 - **Uncertainty:** an ensemble of N runs, **at most 100**, each member is one complete run. `member` runs from 1 to N (use 1 if you give a single value).
 
-[`example_submission/`](example_submission/) holds two complete synthetic examples, with invented plots and values: `AB1` (an ensemble of 5 members) and `CD2` (a single value). You can check your files with [`check_submission.py`](check_submission.py) (but this is not mandatory). It needs Python 3 only; give it one file, or a folder to check every `<model_id>.csv.gz` in it:
+[`example_submission/`](example_submission/) holds two complete synthetic examples, with invented plots and values: `AB1` (an ensemble of 5 members) and `CD2` (a single value). You can check your files with [`check_submission.py`](check_submission.py) (but this is not mandatory). It needs Python 3 only; give it one file, a folder to check every `<model_id>.csv.gz` in it, or the `.zip` you will upload:
 
 ```bash
 python check_submission.py /path/to/<model_id>.csv.gz
 python check_submission.py /path/to/folder/
+python check_submission.py /path/to/submission.zip
 ```
+
+Errors break the format. Warnings point at likely mistakes, such as other units or cumulative instead of annual values: check them, and ignore them if your values are right.
 
 ## 4. Submission
 
@@ -75,7 +78,7 @@ We will implement an initial scoring method next year, which will be the subject
 
 | Folder or file | For | Content |
 |--------|-----|---------|
-| [`check_submission.py`](check_submission.py) | participants | Checks submission files, or a folder of them, against the format of section 3 (Python 3 only) |
+| [`check_submission.py`](check_submission.py) | participants | Checks submission files, or a folder or `.zip` of them, against the format of section 3 (Python 3 only) |
 | [`species_codes.csv`](species_codes.csv) | participants | The 63 NBI species codes with scientific name, Dutch name and type |
 | [`example_submission/`](example_submission/) | participants | Two synthetic example submissions |
 | [`missing_data/`](missing_data/) | participants | Why plots, rows and values are missing from the tables |
