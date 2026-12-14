@@ -56,7 +56,7 @@ def test_soil_columns():
     assert soil_column("clay", "0-5cm") == "clay_0_5cm_pct"
     assert soil_column("phh2o", "100-200cm") == "ph_h2o_100_200cm"
     assert len(SOIL_COLUMNS) == 4 * 6
-    assert len(TABLE_COLUMNS) == 30
+    assert len(TABLE_COLUMNS) == 29
 
 
 # ---- sampling --------------------------------------------------------------------

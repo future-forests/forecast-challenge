@@ -16,6 +16,7 @@ from forecast.table import (
     aggregate_species_state,
     build_forecast_table,
     copies_on_patch,
+    keep_plots,
     removed_species_rows,
 )
 from nbi.inventory import (
@@ -319,3 +320,11 @@ def test_dynamics_only_on_nbi7_rows_of_permanent_plots(sample_table):
     events = table.loc[has_dynamics, ["harvest_stems_ha", "mortality_stems_ha"]]
     assert events.notna().all().all()
     assert table["permanent"].tolist() == table["plot_id"].isin(permanent).tolist()
+
+
+def test_keep_plots():
+    table = pd.DataFrame({"plot_id": ["1", "2", "2", "3"],
+                          "survey": ["NBI6", "NBI6", "NBI7", "NBI6"]})
+    assert keep_plots(table, {"2", "3"})["plot_id"].tolist() == ["2", "2", "3"]
+    with pytest.raises(ValueError, match="plots with NBI7 rows would be dropped, e.g. 2"):
+        keep_plots(table, {"1", "3"})

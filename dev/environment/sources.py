@@ -58,8 +58,8 @@ SOIL_COLUMNS = [soil_column(p, d) for p in SOIL_PROPERTIES for d in SOIL_DEPTHS]
 # Soil keeps the SoilGrids precision (0.1 % texture, 0.1 pH unit).
 ROUNDING = {"elevation_m": 0, "slope_deg": 1, **{c: 1 for c in SOIL_COLUMNS}}
 
-TABLE_COLUMNS = ["plot_id", "location_plot_id", "inspire_1km_cell", "elevation_m",
-                 "slope_deg", "soil_wrb_group", *SOIL_COLUMNS]
+TABLE_COLUMNS = ["plot_id", "inspire_1km_cell", "elevation_m", "slope_deg",
+                 "soil_wrb_group", *SOIL_COLUMNS]
 
 
 # ---- input files ----------------------------------------------------------------

@@ -176,7 +176,6 @@ def build_environment_table(locations, aster_dir=ASTER_DIR,
     """One row per plot: terrain and soil means over its INSPIRE 1 km cell."""
     soilgrids_dir = Path(soilgrids_dir)
     out = pd.DataFrame({"plot_id": locations.index.to_numpy(),
-                        "location_plot_id": locations["location_plot_id"].to_numpy(),
                         "inspire_1km_cell": locations["inspire_1km_cell"].to_numpy()})
 
     # One row per cell: plots in the same cell get identical values.

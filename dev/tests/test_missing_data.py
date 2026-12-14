@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 
 from forecast.missing import (
+    DROPPED,
     IN_TABLE,
     IN_TABLE_NO_LIVING,
     NO_LIVING_TREE,
@@ -47,6 +48,17 @@ def inputs():
                           "year": pd.array([2013] * 6 + [2019, 2019, pd.NA, 2019, 2019],
                                            dtype="Int64")})
     return table, stand_forms, trees, plots
+
+
+def test_dropped_plot_with_living_trees():
+    """A plot with living NBI6 trees but no rows was dropped, whatever its NBI6 stand form."""
+    table, stand_forms, trees, _ = inputs()
+    table = table[table["plot_id"] != "3"]  # 3 is absent from NBI7
+    stand_forms.loc[(stand_forms["survey"] == "NBI6") & (stand_forms["plot_id"] == "3"),
+                    "stand_form"] = "95"
+    status = plot_status(table, stand_forms, trees).set_index("plot_id")
+    assert status.loc["3"].tolist() == [DROPPED, NOT_IN_SURVEY]
+    assert (status.drop("3")["NBI6"] == IN_TABLE).all()
 
 
 def test_plot_status_per_survey():

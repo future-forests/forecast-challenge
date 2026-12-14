@@ -2,7 +2,7 @@
 
 ## `nbi_sample/`
 
-The rows of 15 NBI plots, copied from the tables in `data/` (same source and terms: `data/NBI6_README.md`, `data/NBI7_README.md`). Four files are byte-for-byte copies of the selected lines. `NBI7_plotmetingen.csv` has quoted fields with line breaks, so it was copied through pandas with every value kept as its original text.
+The folder holds the rows of 18 NBI plot ids, copied from the tables in `data/` (same source and terms: `data/NBI6_README.md`, `data/NBI7_README.md`). Four files are byte-for-byte copies of the selected lines. `NBI7_plotmetingen.csv` has quoted fields with line breaks, so it was copied through pandas with every value kept as its original text.
 
 The plots were chosen to cover the cases of the forecast table:
 
@@ -15,16 +15,18 @@ The plots were chosen to cover the cases of the forecast table:
 | negative DBH growth | 17987 |
 | edge plot (forest share < 0.95), permanent | 23504, 24455 |
 | in both surveys, not permanent | 7892, 8550 |
-| NBI6 only | 4952, 8223 |
-| NBI7 replacement plot (id ≥ 91000) | 91100, 91101 |
+| NBI6 only, kept: surveyed in NBI7 as deforested (stand form 95) | 64157 |
+| NBI6 only, dropped: not surveyed in NBI7 (92 no permission, 93 inaccessible, absent from NBI7) | 4952, 11137, 8223 |
+| NBI7 replacement plot (id ≥ 91000) whose NBI6 rows (old id) take its id | 91100 (old id 85708) |
+| NBI7 replacement plot whose old id has no NBI6 rows (NBI6 stand form 93) | 91101 (old id 38950) |
 | NBI7 tree outside the circle (`stems_per_ha` = 0) | 10476 |
-| NBI6 tree outside the circle | 11137 |
+| NBI6 tree outside the circle (unit tests only: the plot is dropped) | 11137 |
 | NBI6 tree class 4 (dead in NBI6) | 8550 |
 | in the NBI7 plot table, but no row in the forecast table | 7900 |
 
 ## `forecast_sample_reference.csv`
 
-The forecast table of these plots. It is identical to the lines of these plots in the full table. `test_end_to_end.py` also checks the full table through its SHA-256.
+This file is the forecast table of these plots (12 plot ids: dropped plots have no rows; 85708 appears as 91100). It is identical to the lines of these plots in the full table. `test_end_to_end.py` also checks the full table through its SHA-256.
 
 ## Renewing the references
 

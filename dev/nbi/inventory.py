@@ -53,6 +53,14 @@ STAND_FORMS_NOT_MEASURED = {
     "95": "deforested",
     "96": "not in selection",
 }
+# NBI7 points that were not surveyed (92–94 not measured, 96 not in the
+# sample): their NBI7 state is unknown. Their NBI6 rows are dropped from the
+# forecast table (plots_surveyed_in_nbi7).
+STAND_FORMS_NOT_SURVEYED_NBI7 = frozenset({"92", "93", "94", "96"})
+
+# NBI7 replacement plots have ids from 91000 on. Lower ids with a
+# plot_number_old (90xxx) were renumbered before NBI6 and are not replacements.
+REPLACEMENT_MIN_ID = 91000
 
 SURVEY_DATE_FORMATS = ("%m/%d/%y %H:%M:%S", "%m/%d/%Y %H:%M:%S")
 
@@ -239,13 +247,44 @@ def load_permanent_plots(path=PERMANENT_PLOTS):
 
 def load_replacement_plots(path=NBI7_PLOTS):
     """
-    NBI7 replacement plots: Series old plot id → list of the NBI7 plot ids
-    (≥ 91000) whose plot_number_old is that id. NBI7 crews set up a
-    replacement plot at the same location when an earlier point could not be
+    NBI7 replacement plots: Series old plot id → id of the NBI7 plot
+    (≥ REPLACEMENT_MIN_ID) whose plot_number_old is that id. NBI7 crews set up
+    a replacement plot at the same location when an earlier point could not be
     found (NBI7 field instruction, WOt-technical report 151).
     """
     nbi7 = pd.read_csv(path, usecols=["plot_number", "plot_number_old"],
                        dtype=str).dropna()
     nbi7["plot_number"] = nbi7["plot_number"].map(normalize_id)
     nbi7["plot_number_old"] = nbi7["plot_number_old"].map(normalize_id)  # "65071.0" → "65071"
-    return nbi7.groupby("plot_number_old")["plot_number"].agg(list)
+    nbi7 = nbi7[nbi7["plot_number"].map(plot_id_sort_key) >= REPLACEMENT_MIN_ID]
+    several = nbi7["plot_number_old"].duplicated(keep=False)
+    if several.any():
+        raise ValueError("Old plot ids with several replacement plots: "
+                         f"{sorted(set(nbi7.loc[several, 'plot_number_old']))}")
+    return nbi7.set_index("plot_number_old")["plot_number"].rename_axis("plot_id")
+
+
+def use_replacement_ids(df, replaced_by):
+    """
+    NBI6 rows (trees, plots or stand forms) of a plot that NBI7 replaced take
+    the id of the replacement plot, which lies at the same location: plot ids
+    are NBI7 ids. Trees cannot be re-identified across the two ids, so such a
+    plot is not permanent. Rows of other surveys are left as they are.
+    """
+    nbi6 = df["survey"] == "NBI6"
+    clash = set(replaced_by.to_numpy()) & set(df.loc[nbi6, "plot_id"])
+    if clash:
+        raise ValueError(f"Replacement plot ids already in NBI6: {sorted(clash)}")
+    df = df.copy()
+    df.loc[nbi6, "plot_id"] = df.loc[nbi6, "plot_id"].map(lambda p: replaced_by.get(p, p))
+    return df
+
+
+def plots_surveyed_in_nbi7(stand_forms):
+    """
+    Plot ids of the NBI7 plot table whose stand form is not in
+    STAND_FORMS_NOT_SURVEYED_NBI7: plots whose NBI7 state is known, even when
+    it is not forest or holds no living tree.
+    """
+    nbi7 = stand_forms[stand_forms["survey"] == "NBI7"]
+    return set(nbi7.loc[~nbi7["stand_form"].isin(STAND_FORMS_NOT_SURVEYED_NBI7), "plot_id"])

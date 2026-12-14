@@ -19,7 +19,7 @@ def test_coordinate_columns_are_refused(column):
 
 
 def test_published_location_columns_pass():
-    assert_no_coordinates(pd.DataFrame(columns=["plot_id", "location_plot_id", "inspire_1km_cell"]))
+    assert_no_coordinates(pd.DataFrame(columns=["plot_id", "inspire_1km_cell"]))
 
 
 # ---- plot ids ------------------------------------------------------------------------
@@ -31,16 +31,14 @@ def test_load_plot_ids(tmp_path):
 
 # ---- plot locations ----------------------------------------------------------------------
 @pytest.fixture
-def location_inputs(tmp_path):
-    """Made-up coordinates workbook and NBI7 plot table."""
-    workbook = tmp_path / "coordinates.xlsx"
-    xy = pd.DataFrame({"plotnummer": [1001, 91005, 91007],
-                       "x": [155_000.0, 120_300.0, 140_000.0],
-                       "y": [463_000.0, 480_700.0, 470_000.0]})
-    xy.to_excel(workbook, sheet_name="plotdata", index=False)
-    nbi7 = tmp_path / "NBI7_plotmetingen.csv"
-    nbi7.write_text("plot_number,plot_number_old\n1001,\n91005,3003.0\n91007,4004.0\n")
-    return workbook, nbi7
+def workbook(tmp_path):
+    """Made-up coordinates workbook."""
+    path = tmp_path / "coordinates.xlsx"
+    xy = pd.DataFrame({"plotnummer": [1001, 91005],
+                       "x": [155_000.0, 120_300.0],
+                       "y": [463_000.0, 480_700.0]})
+    xy.to_excel(path, sheet_name="plotdata", index=False)
+    return path
 
 
 def cell_of(x, y):
@@ -49,11 +47,10 @@ def cell_of(x, y):
     return tuple(np.floor(v / INSPIRE_CELL_M) * INSPIRE_CELL_M for v in (e, n))
 
 
-def test_plot_locations(location_inputs):
-    workbook, nbi7 = location_inputs
-    # 1001 has coordinates; 3003 (NBI6 id) uses its replacement 91005; 5005 is unknown.
-    loc = load_plot_locations(["1001", "3003", "5005"], workbook, nbi7)
-    assert loc["location_plot_id"].tolist()[:2] == ["1001", "91005"]
+def test_plot_locations(workbook):
+    # 1001 and 91005 have coordinates; 5005 has none.
+    loc = load_plot_locations(["1001", "91005", "5005"], workbook)
+    assert loc["inspire_1km_cell"].notna().tolist() == [True, True, False]
     assert loc.loc["5005"].isna().all()
 
     e, n = cell_of(155_000.0, 463_000.0)
@@ -66,11 +63,3 @@ def test_plot_locations(location_inputs):
     assert (ce, cn) == pytest.approx((e + 500, n + 500), abs=0.01)
     assert x != pytest.approx(155_000.0, abs=1.0)
 
-
-def test_several_replacement_plots_take_the_lowest_id(location_inputs, tmp_path):
-    workbook, _ = location_inputs
-    nbi7 = tmp_path / "NBI7_plotmetingen_two.csv"
-    nbi7.write_text("plot_number,plot_number_old\n91007,3003.0\n91005,3003.0\n")
-    with pytest.warns(UserWarning, match="several replacement plots"):
-        loc = load_plot_locations(["3003"], workbook, nbi7)
-    assert loc.loc["3003", "location_plot_id"] == "91005"

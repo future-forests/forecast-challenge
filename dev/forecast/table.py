@@ -254,3 +254,12 @@ def build_forecast_table(nbi6_trees, nbi7_trees, plots, permanent):
     table["plot_sort"] = table["plot_id"].map(plot_id_sort_key)  # plot_id is a string
     table = table.sort_values(["plot_sort", "survey", "species_code"])
     return table[TABLE_COLUMNS].reset_index(drop=True)
+
+
+def keep_plots(table, plot_ids):
+    """Rows of the plots in plot_ids. Refuses to drop a plot with NBI7 rows (a plot to forecast)."""
+    lost = set(table.loc[table["survey"] == "NBI7", "plot_id"]) - set(plot_ids)
+    if lost:
+        raise ValueError(f"{len(lost)} plots with NBI7 rows would be dropped, "
+                         f"e.g. {min(lost, key=plot_id_sort_key)}")
+    return table[table["plot_id"].isin(plot_ids)].reset_index(drop=True)

@@ -17,6 +17,8 @@ from nbi.inventory import (
     normalize_id,
     parse_survey_date,
     plot_id_sort_key,
+    plots_surveyed_in_nbi7,
+    use_replacement_ids,
 )
 
 
@@ -145,10 +147,42 @@ def test_load_replacement_plots(tmp_path):
         "plot_number,plot_number_old,radius_m\n"
         "91001,65071.0,20\n"
         "91002,,20\n"  # not a replacement plot
-        "91003,65071.0,15\n"  # a second replacement of the same old plot
+        "90001,65070.0,20\n"  # renumbered before NBI6, not a replacement plot
         "91004,62457.0,10\n")
     replaced_by = load_replacement_plots(path)
-    assert replaced_by.to_dict() == {"62457": ["91004"], "65071": ["91001", "91003"]}
+    assert replaced_by.to_dict() == {"65071": "91001", "62457": "91004"}
+
+
+def test_several_replacement_plots_are_refused(tmp_path):
+    path = tmp_path / "NBI7_plotmetingen.csv"
+    path.write_text("plot_number,plot_number_old\n91001,65071.0\n91003,65071.0\n")
+    with pytest.raises(ValueError, match="several replacement plots"):
+        load_replacement_plots(path)
+
+
+def test_nbi6_rows_of_replaced_plots_take_the_replacement_id():
+    replaced_by = pd.Series({"65071": "91001"})
+    df = pd.DataFrame({"survey": ["NBI6", "NBI6", "NBI7", "NBI7"],
+                       "plot_id": ["65071", "7220", "65071", "91001"]})
+    out = use_replacement_ids(df, replaced_by)
+    assert out["plot_id"].tolist() == ["91001", "7220", "65071", "91001"]  # NBI7 ids unchanged
+    assert df["plot_id"].tolist()[0] == "65071"  # the input is not changed
+
+
+def test_replacement_id_already_in_nbi6_is_refused():
+    df = pd.DataFrame({"survey": ["NBI6", "NBI6"], "plot_id": ["65071", "91001"]})
+    with pytest.raises(ValueError, match="already in NBI6"):
+        use_replacement_ids(df, pd.Series({"65071": "91001"}))
+
+
+def test_plots_surveyed_in_nbi7():
+    forms = pd.DataFrame({
+        "survey": ["NBI6"] + ["NBI7"] * 7,
+        "plot_id": ["1", "2", "3", "4", "5", "6", "7", "8"],
+        "stand_form": ["1a.1.1", "1a.1.1", "91", "95", "92", "93", "94", "96"],
+    })
+    # 1 is absent from NBI7; 92–94 and 96 were not surveyed; 91 and 95 were.
+    assert plots_surveyed_in_nbi7(forms) == {"2", "3", "4"}
 
 
 # ---- loaders: the sample of the real exports ----------------------------------------

@@ -26,7 +26,9 @@ from nbi.inventory import (
     load_nbi7_plots,
     load_nbi7_trees,
     load_permanent_plots,
+    load_replacement_plots,
     load_stand_forms,
+    use_replacement_ids,
 )
 from common.paths import (
     FORECAST_TABLE,
@@ -53,13 +55,16 @@ if len(_cli_args) >= 2:
 
 # %% (In Jupyter debug, don't run this cell)
 def main():
-    # %% Open data
+    # %% Open data (NBI6 rows of replaced plots take the replacement id, as in the table)
     table = pd.read_csv(table_path, dtype={"plot_id": str, "species_code": str})
-    trees = pd.concat([load_nbi6_trees(NBI6_TREES), load_nbi7_trees(NBI7_TREES)],
-                      ignore_index=True)
-    plots = pd.concat([load_nbi6_plots(NBI6_PLOTS), load_nbi7_plots(NBI7_PLOTS)],
-                      ignore_index=True)
-    stand_forms = load_stand_forms(NBI6_PLOTS, NBI7_PLOTS)
+    replaced_by = load_replacement_plots(NBI7_PLOTS)
+    trees = use_replacement_ids(pd.concat(
+        [load_nbi6_trees(NBI6_TREES), load_nbi7_trees(NBI7_TREES)], ignore_index=True),
+        replaced_by)
+    plots = use_replacement_ids(pd.concat(
+        [load_nbi6_plots(NBI6_PLOTS), load_nbi7_plots(NBI7_PLOTS)], ignore_index=True),
+        replaced_by)
+    stand_forms = use_replacement_ids(load_stand_forms(NBI6_PLOTS, NBI7_PLOTS), replaced_by)
     permanent = load_permanent_plots(PERMANENT_PLOTS)
 
     # %% Plot status, files and numbers

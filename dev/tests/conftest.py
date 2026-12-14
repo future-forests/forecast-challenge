@@ -17,5 +17,5 @@ def repo_root():
 
 @pytest.fixture
 def nbi_sample():
-    """Folder with the NBI CSVs of 15 sample plots (tests/data/README.md)."""
+    """Folder with the NBI CSVs of 18 sample plot ids (tests/data/README.md)."""
     return REPO_ROOT / "tests" / "data" / "nbi_sample"

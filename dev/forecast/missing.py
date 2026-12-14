@@ -14,6 +14,7 @@ import pandas as pd
 
 from forecast.figures import SURVEY_COLORS, _style_axes
 from nbi.inventory import (
+    REPLACEMENT_MIN_ID,
     STAND_FORMS_NOT_MEASURED,
     SURVEYS,
     TABLE_COLUMNS,
@@ -23,6 +24,7 @@ from nbi.inventory import (
 # ---- plot status -------------------------------------------------------------
 IN_TABLE = "in table"
 IN_TABLE_NO_LIVING = "in table, no living tree (harvest or mortality only)"
+DROPPED = "living trees, dropped: not surveyed in NBI7"
 NOT_IN_SURVEY = "plot not in survey"
 NO_TREE_RECORDS = "forest, no tree records"
 NO_LIVING_TREE = "trees, none living >=5 cm in circle"
@@ -32,6 +34,7 @@ STAND_FORM_ORDER = ("92", "93", "94", "91", "95", "96")
 STATUS_ORDER = (
     IN_TABLE,
     IN_TABLE_NO_LIVING,
+    DROPPED,
     NOT_IN_SURVEY,
     *(f"{code} {STAND_FORMS_NOT_MEASURED[code]}" for code in STAND_FORM_ORDER),
     NO_TREE_RECORDS,
@@ -42,11 +45,15 @@ STATUS_ORDER = (
 def plot_status(table, stand_forms, trees):
     """
     One row per plot id of the NBI6 and NBI7 plot tables (stand_forms), with
-    the status of the plot in each survey. The first matching status wins:
+    the status of the plot in each survey. Plot ids, in stand_forms, trees and
+    table alike, are those of the table (NBI6 ids of replaced plots → NBI7
+    replacement id). The first matching status wins:
 
     in table                       ≥ 1 row with living stems
     in table, no living tree       only 0-stem rows (all its trees were harvested or died)
     plot not in survey             the id is absent from that survey's plot table
+    living trees, dropped          living trees ≥ 5 cm in the circle, but the plot is
+                                   not in the table (NBI7 did not survey it)
     91–96 <stand form>             not measured, or not forest
     forest, no tree records        no tallied tree at all
     trees, none living ≥ 5 cm      only dead, lying, removed or out-of-circle trees
@@ -59,7 +66,10 @@ def plot_status(table, stand_forms, trees):
         with_stems = set(rows.loc[rows["n_stems_ha"] > 0, "plot_id"])
         forms = (stand_forms[stand_forms["survey"] == survey]
                  .set_index("plot_id")["stand_form"].to_dict())
-        tallied = set(trees.loc[trees["survey"] == survey, "plot_id"])
+        survey_trees = trees[trees["survey"] == survey]
+        tallied = set(survey_trees["plot_id"])
+        living = set(survey_trees.loc[survey_trees["is_living"]
+                                      & (survey_trees["stems_per_ha"].fillna(0) > 0), "plot_id"])
 
         def status(plot_id):
             if plot_id in with_stems:
@@ -68,6 +78,8 @@ def plot_status(table, stand_forms, trees):
                 return IN_TABLE_NO_LIVING
             if plot_id not in forms:
                 return NOT_IN_SURVEY
+            if plot_id in living:  # whatever its stand form (even 95 deforested)
+                return DROPPED
             code = forms[plot_id]
             if code in STAND_FORMS_NOT_MEASURED:
                 return f"{code} {STAND_FORMS_NOT_MEASURED[code]}"
@@ -159,12 +171,18 @@ def summary_lines(table, status, plots, trees, permanent):
         no_date = plots[(plots["survey"] == survey) & plots["year"].isna()]["plot_id"]
         why = status.loc[status["plot_id"].isin(no_date), survey].value_counts().to_dict()
         lines.append(f"{survey} plots without survey date: {len(no_date):,} {why}")
-    for label in (NOT_IN_SURVEY, "95 deforested"):
-        n = ((status["NBI6"] == IN_TABLE) & (status["NBI7"] == label)).sum()
-        lines.append(f"in table in NBI6, '{label}' in NBI7: {n:,}")
+    # plots of NBI6: kept without NBI7 rows, dropped, replaced
+    only6 = (status["NBI6"] == IN_TABLE) & ~status["NBI7"].isin([IN_TABLE, IN_TABLE_NO_LIVING])
+    dropped = status["NBI6"] == DROPPED
+    for label, rows in (("NBI6 rows only (kept)", only6), ("dropped", dropped)):
+        lines.append(f"{label}: {rows.sum():,} plots; NBI7 status "
+                     f"{status.loc[rows, 'NBI7'].value_counts().to_dict()}")
+    in_table = {s: set(table.loc[table["survey"] == s, "plot_id"]) for s in SURVEYS}
+    replaced = {p for p in in_table["NBI6"] if plot_id_sort_key(p) >= REPLACEMENT_MIN_ID}
+    lines.append(f"replacement plots (id ≥ {REPLACEMENT_MIN_ID}) with NBI6 rows: {len(replaced):,} "
+                 f"({len(replaced & in_table['NBI7']):,} with NBI7 rows)")
 
     # §3 rows
-    in_table = {s: set(table.loc[table["survey"] == s, "plot_id"]) for s in SURVEYS}
     both = len(permanent & in_table["NBI6"] & in_table["NBI7"])
     dyn = table[(table["survey"] == "NBI7") & table["permanent"]]
     zero = dyn[dyn["n_stems_ha"] == 0]
