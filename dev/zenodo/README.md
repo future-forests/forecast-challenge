@@ -10,7 +10,7 @@ The tables are built from public sources by the code at <https://github.com/futu
 |------|-----:|---------|
 | `nbi_forecast.csv` | 20,681 | inventory: one row per plot × survey × species (3,181 plots: 3,116 with NBI7 rows, 65 with NBI6 rows only; 63 species) |
 | `nbi_environment.csv` | 3,181 | static terrain and soil forcings: one row per plot |
-| `nbi_climate.csv` | 1,825,894 | monthly climate: one row per plot × month, January 1979 – October 2026 (3,181 plots) |
+| `nbi_climate.csv` | 1,829,075 | monthly climate: one row per plot × month, January 1979 – November 2026 (3,181 plots) |
 | `species_codes.csv` | 63 | NBI species codes with scientific name, Dutch name and type (`conifer` or `broadleaf`) |
 | `LICENSE` | | Creative Commons Attribution 4.0 International (CC BY 4.0) |
 
@@ -71,7 +71,7 @@ One row per plot: every forcing is a mean over the INSPIRE 1 km cell that holds 
 
 ## nbi_climate.csv
 
-One row per **plot × year × month**, January 1979 – October 2026, for every plot
+One row per **plot × year × month**, January 1979 – November 2026, for every plot
 
 | Column | Unit | Source | Definition |
 |--------|------|--------|------------|
@@ -93,7 +93,7 @@ One row per **plot × year × month**, January 1979 – October 2026, for every 
 | `cmi_sum_mm` | mm | AgERA5, derived | climate moisture index, `precip_sum_mm` − `pet_sum_mm` |
 | `surface_pressure_mean_kpa` | kPa | ERA5-Land | monthly mean surface air pressure |
 
-**Monthly values:** AgERA5 is daily and is aggregated to months: fluxes are summed over the days, state variables are averaged, and monthly maximum and minimum temperature are the means of the daily maxima and minima. Relative humidity and vapour pressure deficit are computed per day following FAO-56 (Allen et al. 1998), then averaged. ERA5-Land is used as monthly means: surface pressure as is, and longwave radiation as the mean daily total × `n_days`. The ERA5-Land values of October 2026 are preliminary.
+**Monthly values:** AgERA5 is daily and is aggregated to months: fluxes are summed over the days, state variables are averaged, and monthly maximum and minimum temperature are the means of the daily maxima and minima. Relative humidity and vapour pressure deficit are computed per day following FAO-56 (Allen et al. 1998), then averaged. ERA5-Land is used as monthly means: surface pressure as is, and longwave radiation as the mean daily total × `n_days`. The ERA5-Land values of October and November 2026 are preliminary.
 
 **Cells:** AgERA5 and ERA5-Land share a 0.1° grid (about 11 × 7 km). Each plot takes the cell that holds the centre of its 1 km cell: 3,181 plots lie in 431 cells. For 88 coastal plots without ERA5-Land data, pressure and longwave radiation come from the nearest ERA5-Land cell with data. No noise is added.
 

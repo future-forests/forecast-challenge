@@ -60,7 +60,7 @@ uv run python climate_to_forcing_table.py      # → output/nbi_climate.csv (abo
 
 The environment and climate tables need the forecast table (for the plot ids) and the confidential plot coordinates.
 
-**Reproducibility:** the forecast table depends only on `data/`. A new download changes the forcing tables: the climate table gets newer months, the last ERA5-Land month on Zenodo (October 2026) was preliminary and may be revised, and SoilGrids is downloaded from `latest`, so a new SoilGrids release changes the soil columns.
+**Reproducibility:** the forecast table depends only on `data/`. A new download changes the forcing tables: the climate table gets newer months, the last two ERA5-Land months on Zenodo (October and November 2026) were preliminary and may be revised, and SoilGrids is downloaded from `latest`, so a new SoilGrids release changes the soil columns.
 
 ## Tests
 

@@ -18,7 +18,7 @@ The data are on Zenodo: [doi:10.5281/zenodo.24829107](https://doi.org/10.5281/ze
 |-------|-------------|---------|
 | Inventory (`nbi_forecast.csv`) | plot × survey × species | Surveys NBI6 (2012–2013) and NBI7 (2017–2021); stem numbers, basal area and volume growth (per ha) and DBH (min, mean, max), standardised to a common 0.1257 ha patch; on permanent plots: DBH growth, recruitment, harvest and mortality between NBI6 and NBI7 |
 | Environment (`nbi_environment.csv`)(*) | plot | Elevation and slope (ASTER GDEM); WRB soil group, and clay, silt, sand and pH at six depths (SoilGrids) |
-| Climate (`nbi_climate.csv`) | plot × month | January 1979 – October 2026: mean, minimum and maximum temperature, precipitation, relative humidity, vapour pressure deficit, cloud cover, shortwave and longwave radiation, wind speed, reference evapotranspiration, climate moisture index, surface pressure (AgERA5, ERA5-Land) |
+| Climate (`nbi_climate.csv`) | plot × month | January 1979 – November 2026: mean, minimum and maximum temperature, precipitation, relative humidity, vapour pressure deficit, cloud cover, shortwave and longwave radiation, wind speed, reference evapotranspiration, climate moisture index, surface pressure (AgERA5, ERA5-Land) |
 
 (*) Plot coordinates are not shared, for privacy and legal reasons. Instead, we provide environmental data computed on the INSPIRE grid (`inspire_1km_cell`, ETRS89-LAEA) for each plot.
 
