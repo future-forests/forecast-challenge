@@ -12,11 +12,11 @@ Numbers below refer to the table built on 2026-12-14.
 
 ## 1. Plot level: why a plot has no rows
 
-There are 3,869 plot ids across both surveys. A plot is in the table only if NBI7 surveyed it (§2). It then has rows for a survey only if that survey measured at least one living tree (NBI6 class 1–3, NBI7 class 1–4; DBH ≥ 5 cm) inside the plot circle, or, in NBI7 on a permanent plot, if trees living in NBI6 were harvested or died (rows with 0 stems, see §3).
+There are 3869 plot ids across both surveys. A plot is in the table only if NBI7 surveyed it (§2). It then has rows for a survey only if that survey measured at least one living tree (NBI6 class 1–3, NBI7 class 1–4; DBH ≥ 5 cm) inside the plot circle, or, in NBI7 on a permanent plot, if trees living in NBI6 were harvested or died (rows with 0 stems, see §3).
 
 | Status | NBI6 | NBI7 | Reason |
 |--------|-----:|-----:|--------|
-| in table | 2,854 | 3,090 | measured, ≥ 1 living tree |
+| in table | 2854 | 3090 | measured, ≥ 1 living tree |
 | in table, no living tree (harvest or mortality only) | 0 | 26 | permanent plot whose NBI6 trees were all harvested or died (e.g. clear-cut): only rows with 0 stems |
 | living trees, dropped: not surveyed in NBI7 | 209 | 0 | NBI6 measured living trees, but NBI7 did not survey the plot, so its NBI7 state is unknown: its NBI6 rows are dropped (see §2) |
 | plot not in survey | 189 | 265 | the plot id is absent from that survey's plot table (see §2) |
@@ -46,13 +46,13 @@ Status changes between surveys are real and informative. For example, 17 plots w
 | Columns | NA when | Why |
 |---------|---------|-----|
 | `dbh_growth_*`, `recruitment_stems_ha`, `harvest_stems_ha`, `mortality_stems_ha` | every NBI6 row | no earlier survey in this dataset (by design: NA, never 0) |
-| same | NBI7 rows on non-permanent plots | in NBI6, temporary plots were not marked, so individual trees cannot be re-identified (NBI7 field instruction). Only the 1,413 permanent plots (NBI table `data_permanent_NBI6_NBI7`, column `permanent`) support tree-level dynamics |
-| `dbh_growth_*` | 1,243 of 5,134 NBI7 rows on permanent plots | the species has no surviving tree (alive in both surveys): only recruits, or a row with 0 stems |
+| same | NBI7 rows on non-permanent plots | in NBI6, temporary plots were not marked, so individual trees cannot be re-identified (NBI7 field instruction). Only the 1413 permanent plots (NBI table `data_permanent_NBI6_NBI7`, column `permanent`) support tree-level dynamics |
+| `dbh_growth_*` | 1243 of 5134 NBI7 rows on permanent plots | the species has no surviving tree (alive in both surveys): only recruits, or a row with 0 stems |
 | `recruitment_stems_ha` | 70 NBI7 rows on permanent plots | rows with 0 stems on the 26 plots whose NBI7 forest area is 0 (e.g. clear-cut): no area to count recruits on |
 
 **Rows with 0 stems:** 318 NBI7 rows on 227 permanent plots have `n_stems_ha` = 0: the species lost all its living trees to harvest or mortality between NBI6 and NBI7. These rows hold that species' harvest and mortality; basal area and volume growth are 0, DBH and DBH growth are NA. Every other row has living stems.
 
-Of the 1,413 permanent plots, 1,381 are in the table for both surveys. Of the other 32, 29 had no living tree in NBI6 (e.g. a young stand) and 11 had in NBI7 neither living trees nor trees harvested or dead since NBI6; 8 of them are in neither survey.
+Of the 1413 permanent plots, 1381 are in the table for both surveys. Of the other 32, 29 had no living tree in NBI6 (e.g. a young stand) and 11 had in NBI7 neither living trees nor trees harvested or dead since NBI6; 8 of them are in neither survey.
 
 ## 4. Value level
 
@@ -64,7 +64,7 @@ Of the 1,413 permanent plots, 1,381 are in the table for both surveys. Of the ot
 
 | | NBI6 | NBI7 | Why |
 |--|-----:|-----:|-----|
-| tree records | 79,880 | 78,370 | |
-| class 0 "removed" (no DBH) | 6,800 | 5,615 | tree gone since the previous survey; NBI7 fate in `harvest_status` |
-| dead / lying classes | 4,711 + 33 + 4 + 4,266 + 590 | 5,162 + 995 + 4,705 + 1,305 | NBI6: 4–8; NBI7: 5–8 |
-| living ≥ 5 cm but outside the current circle (`stems_per_ha` = 0) | 1,598 | 1,935 | the radius shrank; the tree is kept for rematch only |
+| tree records | 79880 | 78370 | |
+| class 0 "removed" (no DBH) | 6800 | 5615 | tree gone since the previous survey; NBI7 fate in `harvest_status` |
+| dead / lying classes | 4711 + 33 + 4 + 4266 + 590 | 5162 + 995 + 4705 + 1305 | NBI6: 4–8; NBI7: 5–8 |
+| living ≥ 5 cm but outside the current circle (`stems_per_ha` = 0) | 1598 | 1935 | the radius shrank; the tree is kept for rematch only |

@@ -8,9 +8,9 @@ The tables are built from public sources by the code at <https://github.com/futu
 
 | File | Rows | Content |
 |------|-----:|---------|
-| `nbi_forecast.csv` | 20,681 | inventory: one row per plot × survey × species (3,181 plots: 3,116 with NBI7 rows, 65 with NBI6 rows only; 63 species) |
-| `nbi_environment.csv` | 3,181 | static terrain and soil forcings: one row per plot |
-| `nbi_climate.csv` | 1,829,075 | monthly climate: one row per plot × month, January 1979 – November 2026 (3,181 plots) |
+| `nbi_forecast.csv` | 20681 | inventory: one row per plot × survey × species (3181 plots: 3116 with NBI7 rows, 65 with NBI6 rows only; 63 species) |
+| `nbi_environment.csv` | 3181 | static terrain and soil forcings: one row per plot |
+| `nbi_climate.csv` | 1829075 | monthly climate: one row per plot × month, January 1979 – November 2026 (3181 plots) |
 | `species_codes.csv` | 63 | NBI species codes with scientific name, Dutch name and type (`conifer` or `broadleaf`) |
 | `LICENSE` | | Creative Commons Attribution 4.0 International (CC BY 4.0) |
 
@@ -20,7 +20,7 @@ The tables join on `plot_id`. Files are comma-separated, UTF-8; missing values a
 
 ## nbi_forecast.csv
 
-The table holds the plots whose NBI7 state is known: the 3,116 plots with NBI7 rows, which are the plots to forecast, and 65 plots with NBI6 rows only, which NBI7 surveyed and found deforested, not forest or without living trees ≥ 5 cm. Plots that NBI7 did not survey (no permission, inaccessible, not visited, or no longer in the sample) are left out.
+The table holds the plots whose NBI7 state is known: the 3116 plots with NBI7 rows, which are the plots to forecast, and 65 plots with NBI6 rows only, which NBI7 surveyed and found deforested, not forest or without living trees ≥ 5 cm. Plots that NBI7 did not survey (no permission, inaccessible, not visited, or no longer in the sample) are left out.
 
 One row per **plot × survey × species** with living trees; a species absent from a survey has no row for that survey, with one exception: on permanent plots, a species whose NBI6 trees were all harvested or died by NBI7 has an NBI7 row with 0 stems, which holds its harvest and mortality (318 rows, see below). `year`, `permanent` and `plot_area_ha` describe the plot and are repeated on each of its species rows; all other values are per species.
 
@@ -95,7 +95,7 @@ One row per **plot × year × month**, January 1979 – November 2026, for every
 
 **Monthly values:** AgERA5 is daily and is aggregated to months: fluxes are summed over the days, state variables are averaged, and monthly maximum and minimum temperature are the means of the daily maxima and minima. Relative humidity and vapour pressure deficit are computed per day following FAO-56 (Allen et al. 1998), then averaged. ERA5-Land is used as monthly means: surface pressure as is, and longwave radiation as the mean daily total × `n_days`. The ERA5-Land values of October and November 2026 are preliminary.
 
-**Cells:** AgERA5 and ERA5-Land share a 0.1° grid (about 11 × 7 km). Each plot takes the cell that holds the centre of its 1 km cell: 3,181 plots lie in 431 cells. For 88 coastal plots without ERA5-Land data, pressure and longwave radiation come from the nearest ERA5-Land cell with data. No noise is added.
+**Cells:** AgERA5 and ERA5-Land share a 0.1° grid (about 11 × 7 km). Each plot takes the cell that holds the centre of its 1 km cell: 3181 plots lie in 431 cells. For 88 coastal plots without ERA5-Land data, pressure and longwave radiation come from the nearest ERA5-Land cell with data. No noise is added.
 
 ## Licence and terms of use
 
