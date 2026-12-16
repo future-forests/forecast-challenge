@@ -55,21 +55,35 @@ Submit one pair of files per model. You may submit several models. The `model_id
 - **Variables** (names as in `nbi_forecast.csv`): `n_stems_ha`, `basal_area_m2_ha`, `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm`, `volume_growth_m3_ha_yr`, `dbh_growth_min_cm`, `dbh_growth_mean_cm`, `dbh_growth_max_cm`, `recruitment_stems_ha`, `mortality_stems_ha`, `harvest_stems_ha`. Units are those of `nbi_forecast.csv`, except for DBH growth, recruitment, mortality and harvest: for year Y, these are **annual** values for year Y alone (cm/yr, stems/ha/yr)
 - **Uncertainty:** an ensemble of N runs, **at most 100**, each member is one complete run. `member` runs from 1 to N (use 1 if you give a single value).
 
-[`example_submission/`](example_submission/) holds two complete synthetic examples, with invented plots and values: `AB1` (an ensemble of 5 members) and `CD2` (a single value). You can check your files with [`check_submission.py`](check_submission.py) (but this is not mandatory). It needs Python 3 only; give it one file, a folder to check every `<model_id>.csv.gz` in it, or the `.zip` you will upload:
+## 4. Examples and submission check
+
+[`example_submission/`](example_submission/) holds two complete synthetic examples, with invented plots and values: `AB1` (an ensemble of 5 members) and `CD2` (a single value).
+
+You can check your files with [`check_submission.py`](check_submission.py) (but this is not mandatory). There are two ways to run it:
+
+**1. With uv, straight from GitHub:** Install [uv](https://docs.astral.sh/uv/), open a new terminal, then run the checker:
 
 ```bash
-python check_submission.py /path/to/<model_id>.csv.gz
-python check_submission.py /path/to/folder/
-python check_submission.py /path/to/submission.zip
+uv run --no-project https://raw.githubusercontent.com/future-forests/forecast-challenge/main/check_submission.py /path/to/<model_id>.csv.gz
 ```
+
+**2. From the RStudio R console**, with uv installed as in 1:
+
+```r
+checker <- "https://raw.githubusercontent.com/future-forests/forecast-challenge/main/check_submission.py"
+uv <- Sys.which("uv"); if (uv == "") uv <- path.expand("~/.local/bin/uv")  # RStudio may not find uv by itself
+system2(uv, c("run", "--no-project", checker, "/path/to/<model_id>.csv.gz"))
+```
+
+Instead of `/path/to/<model_id>.csv.gz`, you can give a folder (`/path/to/folder/`) to check every `<model_id>.csv.gz` in it, e.g. all your models at once.
 
 Errors break the format. Warnings point at likely mistakes, such as other units or cumulative instead of annual values.
 
-## 4. Submission
+## 5. Submission
 
 Drop us an email when you are ready, and we’ll send you the how-to ([contact us](#support)).
 
-## 5. Scoring
+## 6. Scoring
 
 The forecasts are scored once NBI-8 is released per variable with the CRPS (continuous ranked probability score), which measures the position of the observation in the predicted distribution.
 
