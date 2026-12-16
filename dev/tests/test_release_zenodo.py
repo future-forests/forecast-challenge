@@ -83,10 +83,13 @@ def test_draft_body():
 
 
 def test_description_file_matches_archive_readme(repo_root):
-    """The numbers of zenodo/description.html are those of zenodo/README.md."""
-    description = (repo_root / ZENODO_DESCRIPTION).read_text(encoding="utf-8")
-    readme = (repo_root / ZENODO_DIR / "README.md").read_text(encoding="utf-8")
-    numbers = set(re.findall(r"\d{1,3}(?:,\d{3})+", description))  # 20,681 1,829,075 3,181 ...
-    assert numbers and numbers <= set(re.findall(r"\d{1,3}(?:,\d{3})+", readme))
+    """The counts of zenodo/description.html (rows, plots, species) are those of zenodo/README.md."""
+    def without_thousands_commas(text):  # 20,681 → 20681
+        return re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
+
+    description = without_thousands_commas((repo_root / ZENODO_DESCRIPTION).read_text(encoding="utf-8"))
+    readme = without_thousands_commas((repo_root / ZENODO_DIR / "README.md").read_text(encoding="utf-8"))
+    counts = set(re.findall(r"\b(\d+) (?:rows|plots|species|with)\b", description))  # 20681 rows, 3116 with ...
+    assert counts and counts <= set(re.findall(r"\d+", readme))
     last_month = re.search(r"January 1979 – (\w+ \d{4})", readme).group(1)
     assert f"January 1979 – {last_month}" in description

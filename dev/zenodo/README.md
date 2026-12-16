@@ -8,34 +8,34 @@ The tables are built from public sources by the code at <https://github.com/futu
 
 | File | Rows | Content |
 |------|-----:|---------|
-| `nbi_forecast.csv` | 20681 | inventory: one row per plot × survey × species (3181 plots: 3116 with NBI7 rows, 65 with NBI6 rows only; 63 species) |
+| `nbi_forecast.csv` | 20681 | inventory: one row per plot × survey × species (3181 plots: 3116 with NBI7 rows and 65 with NBI6 rows only, 63 species) |
 | `nbi_environment.csv` | 3181 | static terrain and soil forcings: one row per plot |
 | `nbi_climate.csv` | 1829075 | monthly climate: one row per plot × month, January 1979 – November 2026 (3181 plots) |
 | `species_codes.csv` | 63 | NBI species codes with scientific name, Dutch name and type (`conifer` or `broadleaf`) |
 | `LICENSE` | | Creative Commons Attribution 4.0 International (CC BY 4.0) |
 
-The tables join on `plot_id`. Files are comma-separated, UTF-8; missing values are empty cells.
+The tables join on `plot_id`. Files are comma-separated UTF-8, with empty cells for missing values.
 
-**Plot locations are confidential.** Plots are located only by their cell of the INSPIRE 1 km × 1 km grid (ETRS89-LAEA, EPSG:3035; `inspire_1km_cell` in `nbi_environment.csv`). All forcings are computed for that cell, never at the exact plot location, so plots in the same cell share their forcings. Every plot has a known location.
+**Plot coordinates are not shared**, for privacy and legal reasons. Instead, each plot is located by its cell of the INSPIRE 1 km × 1 km grid (`inspire_1km_cell` in `nbi_environment.csv`, ETRS89-LAEA, EPSG:3035). All forcings are computed for that cell, never at the exact plot location, so plots in the same cell share their forcings.
 
 ## nbi_forecast.csv
 
 The table holds the plots whose NBI7 state is known: the 3116 plots with NBI7 rows, which are the plots to forecast, and 65 plots with NBI6 rows only, which NBI7 surveyed and found deforested, not forest or without living trees ≥ 5 cm. Plots that NBI7 did not survey (no permission, inaccessible, not visited, or no longer in the sample) are left out.
 
-One row per **plot × survey × species** with living trees; a species absent from a survey has no row for that survey, with one exception: on permanent plots, a species whose NBI6 trees were all harvested or died by NBI7 has an NBI7 row with 0 stems, which holds its harvest and mortality (318 rows, see below). `year`, `permanent` and `plot_area_ha` describe the plot and are repeated on each of its species rows; all other values are per species.
+One row per **plot × survey × species** with living trees. A species absent from a survey has no row for that survey, with one exception: on permanent plots, a species whose NBI6 trees were all harvested or died by NBI7 has an NBI7 row with 0 stems, which holds its harvest and mortality (318 rows, see below). `year`, `permanent` and `plot_area_ha` describe the plot and are repeated on each of its species rows, and all other values are per species.
 
 | Column | Unit | Surveys | Definition |
 |--------|------|---------|------------|
-| `plot_id` | | both | NBI7 plot number, also on NBI6 rows: where NBI7 set up a replacement plot (id ≥ 91000) at the location of an NBI6 plot it could not find, the NBI6 rows carry the replacement id; such plots are not permanent |
+| `plot_id` | | both | NBI7 plot number, also on NBI6 rows: where NBI7 set up a replacement plot (id ≥ 91000) at the location of an NBI6 plot it could not find, the NBI6 rows carry the replacement id, and such plots are not permanent |
 | `survey` | | both | `NBI6` or `NBI7` |
 | `year` | | both | year of the survey date |
 | `permanent` | | both | plot remeasured at the same location with trees re-identified |
-| `species_code` | | both | NBI species code (NBI table `lookup_NBI7_Boomsoort`), listed in `species_codes.csv` |
+| `species_code` | | both | NBI species code, listed in `species_codes.csv` |
 | `plot_area_ha` | ha | both | forested area of the plot circle |
 | `n_stems_ha` | stems/ha | both | living stems, counted on the reference patch (see below) |
-| `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm` | cm | both | DBH of living stems; mean over the patch stems |
+| `dbh_min_cm`, `dbh_mean_cm`, `dbh_max_cm` | cm | both | DBH of living stems, the mean over the patch stems |
 | `basal_area_m2_ha` | m²/ha | both | basal area of living stems |
-| `volume_growth_m3_ha_yr` | m³/ha/yr | both | volume increment of the species: the official NBI tree increments × stems per ha; the species values of a plot add up to the official plot value |
+| `volume_growth_m3_ha_yr` | m³/ha/yr | both | volume increment of the species: the official NBI tree increments × stems per ha, and the species values of a plot add up to the official plot value |
 | `dbh_growth_min_cm`, `_mean_cm`, `_max_cm` | cm over the interval | NBI7 | survivors: DBH(NBI7) − DBH(NBI6) |
 | `recruitment_stems_ha` | stems/ha over the interval | NBI7 | new trees ≥ 5 cm inside the smaller of the two circles |
 | `harvest_stems_ha` | stems/ha over the interval | NBI7 | NBI6-living trees of the species harvested by NBI7 (fate codes 1, 11) |
@@ -93,7 +93,7 @@ One row per **plot × year × month**, January 1979 – November 2026, for every
 
 **Monthly values:** AgERA5 is daily and is aggregated to months: fluxes are summed over the days, state variables are averaged, and monthly maximum and minimum temperature are the means of the daily maxima and minima. Relative humidity and vapour pressure deficit are computed per day following FAO-56 (Allen et al. 1998), then averaged. ERA5-Land is used as monthly means: surface pressure as is, and longwave radiation as the mean daily total × `n_days`. The ERA5-Land values of October and November 2026 are preliminary.
 
-**Cells:** AgERA5 and ERA5-Land share a 0.1° grid (about 11 × 7 km). Each plot takes the cell that holds the centre of its 1 km cell: 3181 plots lie in 431 cells. For 88 coastal plots without ERA5-Land data, pressure and longwave radiation come from the nearest ERA5-Land cell with data. No noise is added.
+**Cells:** AgERA5 and ERA5-Land share a 0.1° grid (about 11 × 7 km). Each plot takes the cell that holds the centre of its 1 km cell: 3181 plots lie in 431 cells. For 88 coastal plots without ERA5-Land data, pressure and longwave radiation come from the nearest ERA5-Land cell with data.
 
 ## Licence and terms of use
 
@@ -104,4 +104,4 @@ The tables are licensed under **CC BY 4.0** (see `LICENSE`). Please cite this da
 - **ERA5-Land monthly means:** Muñoz Sabater (2019), C3S Climate Data Store, doi:10.24381/cds.68d2bb30. Contains modified Copernicus Climate Change Service information (2026). Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.
 - **ASTER GDEM v3:** NASA/METI/AIST/Japan Spacesystems and U.S./Japan ASTER Science Team (2019), doi:10.5067/ASTER/ASTGTM.003
 - **SoilGrids 2.0:** Poggio et al. (2021), SOIL 7, 217–240, doi:10.5194/soil-7-217-2021
-- **INSPIRE grid:** Directive 2007/2/EC; Mauri, Strona & San-Miguel-Ayanz (2017), Scientific Data 4, 160123, doi:10.1038/sdata.2016.123
+- **INSPIRE grid:** Directive 2007/2/EC and Mauri, Strona & San-Miguel-Ayanz (2017), Scientific Data 4, 160123, doi:10.1038/sdata.2016.123
