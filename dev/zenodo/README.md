@@ -51,8 +51,6 @@ One row per **plot × survey × species** with living trees; a species absent fr
 
 **Plot-size standardisation:** NBI plots are circles of 5–20 m radius, so raw counts are not comparable. Every plot is put on one reference patch of **0.1257 ha** (the 20 m circle): each tree counts `round(stems_per_ha × 0.1257)` times, with largest-remainder rounding so that plot totals stay unbiased. Stem numbers and basal area are these patch sums ÷ 0.1257 ha: the stem columns are multiples of 1 / 0.1257 ≈ 7.96 stems/ha, and round(value × 0.1257) is the number of stems on the patch. Recruitment uses only new trees inside the smaller of the NBI6 and NBI7 circles.
 
-Why plots, rows and values are missing is explained in [`missing_data/README.md`](https://github.com/future-forests/forecast-challenge/blob/main/missing_data/README.md) of the code repository.
-
 ## nbi_environment.csv
 
 One row per plot: every forcing is a mean over the INSPIRE 1 km cell that holds the plot.

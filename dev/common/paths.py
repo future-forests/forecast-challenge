@@ -37,7 +37,7 @@ FORECAST_TABLE = OUTPUT_DIR / "nbi_forecast.csv"
 ENVIRONMENT_TABLE = OUTPUT_DIR / "nbi_environment.csv"
 CLIMATE_TABLE = OUTPUT_DIR / "nbi_climate.csv"
 CHECKS_DIR = OUTPUT_DIR / "checks"  # distribution figures of the forecast table
-MISSING_DATA_DIR = Path("../missing_data")  # in git: why plots, rows and values are missing
+MISSING_DATA_DIR = Path("../missing_data")  # not in git: why plots, rows and values are missing
 
 # ---- Zenodo archive (release_zenodo.py) -----------------------------------------
 ZENODO_DIR = Path("zenodo")  # in git: README and licence packed with the tables

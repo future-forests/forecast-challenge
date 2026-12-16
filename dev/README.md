@@ -6,7 +6,6 @@ This folder holds the code that builds the input tables of the Netherlands pilot
 
 - **Column definitions and units:** [`zenodo/README.md`](zenodo/README.md), the archive README for participants (keep it in sync with the code)
 - **Methods and decisions:** this file
-- **Why plots, rows and values are missing:** [`missing_data/README.md`](../missing_data/README.md)
 
 Run every command from `dev/`: all paths are relative to it and defined in `common/paths.py`.
 
@@ -18,7 +17,7 @@ The scripts you run sit at the top of `dev/`; the code they use is grouped by ta
 |------|------|
 | `download_environment.py`, `download_climate.py` | Download terrain, soil and climate for a box around the Netherlands |
 | `nbi_to_forecast_table.py` | Inventory table: load, build, check, write |
-| `missing_data_report.py` | Why plots, rows and values are missing from the inventory table → [`../missing_data/`](../missing_data/) |
+| `missing_data_report.py` | Why plots, rows and values are missing from the inventory table → `../missing_data/` (not in git) |
 | `environment_to_forcing_table.py`, `climate_to_forcing_table.py` | Environment and climate tables |
 | `release_zenodo.py` | Pack the tables and publish them as a new version on Zenodo ([Release on Zenodo](#release-on-zenodo)) |
 
@@ -97,7 +96,7 @@ Errors (exit status 1): wrong file name or model_id length, missing or empty des
 | `NBI7_plotmetingen.csv` | `data_NBI7_plotmetingen` (English column names; also `plot_number_old` of replacement plots) |
 | `NBI6_NBI7_permanent.csv` | `data_permanent_NBI6_NBI7` (permanent plots NBI6 → NBI7) |
 
-Source: Stichting Probos, public NBI databases. Before 2026-11-25, `NBI6_boomgegevens.csv` held the MFV (2001–2005) tree table instead of NBI6 (details in [`missing_data/README.md`](../missing_data/README.md)).
+Source: Stichting Probos, public NBI databases. Before 2026-11-25, `NBI6_boomgegevens.csv` held the MFV (2001–2005) tree table instead of NBI6.
 
 ### Plot coordinates (confidential, not in git)
 
@@ -137,7 +136,7 @@ Source: Stichting Probos, public NBI databases. Before 2026-11-25, `NBI6_boomgeg
 
 ### Inventory table
 
-- **Plots:** plot ids are NBI7 ids. Where NBI7 could not find an earlier point, it set up a replacement plot at the same location (id ≥ 91000, old id in `plot_number_old`); the NBI6 data of the old id take the replacement id (53 plots with NBI6 rows, 52 of them with NBI7 rows). Trees cannot be re-identified across the two ids, so these plots are not permanent. The table keeps only plots whose NBI7 state is known: every plot of the NBI7 plot table except stand forms 92 (no permission), 93 (inaccessible), 94 (not visited) and 96 (not in selection). It holds the 3116 plots with NBI7 rows, the plots to forecast, and 65 plots with NBI6 rows only, which NBI7 found deforested, not forest or without living trees. The NBI6 rows of the 209 plots that NBI7 did not survey are dropped (`missing_data/README.md`, §2).
+- **Plots:** plot ids are NBI7 ids. Where NBI7 could not find an earlier point, it set up a replacement plot at the same location (id ≥ 91000, old id in `plot_number_old`); the NBI6 data of the old id take the replacement id (53 plots with NBI6 rows, 52 of them with NBI7 rows). Trees cannot be re-identified across the two ids, so these plots are not permanent. The table keeps only plots whose NBI7 state is known: every plot of the NBI7 plot table except stand forms 92 (no permission), 93 (inaccessible), 94 (not visited) and 96 (not in selection). It holds the 3116 plots with NBI7 rows, the plots to forecast, and 65 plots with NBI6 rows only, which NBI7 found deforested, not forest or without living trees. The NBI6 rows of the 209 plots that NBI7 did not survey are dropped.
 - One row per plot × survey × species with living trees; a species absent from a survey has no row, except on permanent plots: a species whose NBI6 trees were all harvested or died by NBI7 gets an NBI7 row with 0 stems, so that its harvest and mortality have a row (318 rows on 227 plots, 26 of them without any living tree). On these rows basal area and volume growth are 0, DBH and DBH growth NA, recruitment 0 (NA where the NBI7 forest area is 0). `year`, `permanent` and `plot_area_ha` are plot values, repeated on each species row; every other value is per species. `year` is the year of the survey date. `species_code` is the NBI code (`lookup_NBI7_Boomsoort`).
 - **Living trees:** NBI6 tree class 1–3, NBI7 class 1–4 (class 4 is "dead" in NBI6 but "suppressed" in NBI7), DBH ≥ 5 cm
 - **Plot-size standardisation:** NBI tree plots are circles of 5–20 m radius, chosen so that about 20 trees ≥ 5 cm fall inside; at stand edges only the forested part counts (`plot_area_ha`). Every plot is put on one reference patch of **0.1257 ha** (the 20 m circle). Each tallied tree becomes `round(stems_per_ha × 0.1257)` identical copies, where `stems_per_ha` = 10000 / plot area in m² (NBI7 `stems_per_ha`, NBI6 `NstamHA`). Rounding uses the largest-remainder method within each plot × species, so Σ copies = round(Σ stems_per_ha × 0.1257) and plot totals stay unbiased at every radius: the table reproduces the official plot basal area with median ratio 1.000. Trees tallied outside the current circle (`stems_per_ha` = 0) get 0 copies. Stem numbers (`n_stems_ha`, `harvest_stems_ha`, `mortality_stems_ha`) and basal area are the sums over the copies ÷ 0.1257 ha (per ha). `dbh_mean_cm` is the mean over the patch stems.

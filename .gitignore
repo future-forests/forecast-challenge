@@ -5,15 +5,14 @@ __pycache__/
 dev/data/nbi7_access/
 notes.md
 dev/run_zenodo.sh
+missing_data/
+output/
 
-# Plot coordinates: never commit
+# Plot coordinates
 dev/data/NBI7_coordinates.xlsx
 *coordinates*.csv
 *coordinates*.xlsx
 private/
 
-# Environmental forcing inputs (downloaded by hand, not redistributed)
+# Environmental forcing inputs
 dev/data/environment/
-
-# Output tables and figures: published on Zenodo, not in git (too large)
-output/
