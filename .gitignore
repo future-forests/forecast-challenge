@@ -4,6 +4,7 @@ __pycache__/
 .DS_Store
 dev/data/nbi7_access/
 notes.md
+dev/run_zenodo.sh
 
 # Plot coordinates: never commit
 dev/data/NBI7_coordinates.xlsx

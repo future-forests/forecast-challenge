@@ -1,8 +1,8 @@
 # Developer notes: Netherlands pilot (NBI)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24829107.svg)](https://doi.org/10.5281/zenodo.24829107)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24829105.svg)](https://doi.org/10.5281/zenodo.24829105)
 
-This folder holds the code that builds the input tables of the Netherlands pilot of the Future Forests Forecast Challenge, and the decisions behind them. Participants need only the [root README](../README.md) and the Zenodo archive ([doi:10.5281/zenodo.24829107](https://doi.org/10.5281/zenodo.24829107)).
+This folder holds the code that builds the input tables of the Netherlands pilot of the Future Forests Forecast Challenge, and the decisions behind them. Participants need only the [root README](../README.md) and the Zenodo archive ([doi:10.5281/zenodo.24829105](https://doi.org/10.5281/zenodo.24829105)).
 
 - **Column definitions and units:** [`zenodo/README.md`](zenodo/README.md), the archive README for participants (keep it in sync with the code)
 - **Methods and decisions:** this file
@@ -20,6 +20,7 @@ The scripts you run sit at the top of `dev/`; the code they use is grouped by ta
 | `nbi_to_forecast_table.py` | Inventory table: load, build, check, write |
 | `missing_data_report.py` | Why plots, rows and values are missing from the inventory table → [`../missing_data/`](../missing_data/) |
 | `environment_to_forcing_table.py`, `climate_to_forcing_table.py` | Environment and climate tables |
+| `release_zenodo.py` | Pack the tables and publish them as a new version on Zenodo ([Release on Zenodo](#release-on-zenodo)) |
 
 | Code (imported by the scripts) | Role |
 |------|------|
@@ -36,7 +37,7 @@ The scripts you run sit at the top of `dev/`; the code they use is grouped by ta
 |------|------|
 | `data/` | NBI tables (third-party, see [Inputs](#inputs)) |
 | `tests/` | pytest tests and sample data |
-| `zenodo/` | README and licence packed with the tables for Zenodo |
+| `zenodo/` | README and licence packed with the tables for Zenodo; `description.html`, the description of the Zenodo record |
 | `LLM_PROMPTS.md` | Prompts given to the LLM (see [Use of an LLM](#use-of-a-large-language-model)) |
 
 ## Build the tables
@@ -165,7 +166,15 @@ Source: Stichting Probos, public NBI databases. Before 2026-11-25, `NBI6_boomgeg
 
 ## Release on Zenodo
 
-The archive holds the three tables, the species codes of the root folder, and the README and licence in `zenodo/`.
+The archive holds the three tables, the species codes of the root folder, and the README and licence in `zenodo/`. `release_zenodo.py` packs it and publishes it as a new version of the record [doi:10.5281/zenodo.24829105](https://doi.org/10.5281/zenodo.24829105). This DOI always opens the latest version; each version also gets a DOI of its own. The header of the script says how to give it a Zenodo token.
+
+```bash
+uv run python release_zenodo.py                      # pack output/zenodo/dutch-forecast-challenge-pilot.zip, compare it with Zenodo
+uv run python release_zenodo.py --upload             # new version, left as a draft: check it on Zenodo, then click Publish
+uv run python release_zenodo.py --upload --publish   # new version, published (cannot be undone)
+```
+
+Each new version takes its description from `zenodo/description.html`; the other metadata (title, authors, licence) are copied from the latest version. Before a release, update the row counts and months in `zenodo/README.md` and `zenodo/description.html` to match the tables (a test checks that the two files agree).
 
 ## Licence
 

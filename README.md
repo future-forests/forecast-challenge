@@ -1,6 +1,6 @@
 # Future Forests Forecast Challenge
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24829107.svg)](https://doi.org/10.5281/zenodo.24829107)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24829105.svg)](https://doi.org/10.5281/zenodo.24829105)
 
 Predicting forest dynamics under climate change comes with many uncertainties, from climate and model structure to forest management. A robust way to test models is against data that are not yet available.  In this challenge, modelling groups forecast the next cycle of a National Forest Inventory (NFI) before its data are released, and the forecasts are then scored against the new measurements.
 
@@ -12,7 +12,7 @@ The challenge will later be extended to the NFIs of other countries.
 
 ## 1. What you receive
 
-The data are on Zenodo: [doi:10.5281/zenodo.24829107](https://doi.org/10.5281/zenodo.24829107) (CC BY 4.0). There are three tables, joined on `plot_id`. The archive README defines every column and unit.
+The data are on Zenodo: [doi:10.5281/zenodo.24829105](https://doi.org/10.5281/zenodo.24829105) (CC BY 4.0). This DOI always opens the latest version. There are three tables, joined on `plot_id`. The archive README defines every column and unit.
 
 | Table | One row per | Content |
 |-------|-------------|---------|

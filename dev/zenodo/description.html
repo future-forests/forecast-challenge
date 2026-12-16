@@ -1,0 +1,13 @@
+<p>Input tables of the Netherlands pilot of the Future Forests Forecast Challenge, based on National Forest Inventory (NFI) data. Modelling groups initialise forest growth models with the Dutch National Forest Inventory (Nederlandse Bosinventarisatie: NBI6, 2012–2013, and NBI7, 2017–2021) and predict the forest state at NBI8, expected by end of April 2027.</p>
+<p>The tables are updated when new data become available, for example new climate months. Each version has its own DOI; <a href="https://doi.org/10.5281/zenodo.24829105">doi:10.5281/zenodo.24829105</a> refers to all versions and always opens the latest one. To cite the exact data you used, use the DOI of that version.</p>
+<p>The archive dutch-forecast-challenge-pilot.zip contains:</p>
+<ul>
+<li>nbi_forecast.csv: inventory, one row per plot × survey × species (20,681 rows; 3,181 plots: 3,116 with NBI7 rows, 65 with NBI6 rows only; 63 species). Stem numbers, DBH, basal area and volume growth per survey; DBH growth, recruitment, harvest and mortality between NBI6 and NBI7 on permanent plots.</li>
+<li>nbi_environment.csv: static terrain and soil forcings, one row per plot (3,181 rows). Elevation and slope (ASTER GDEM v3); WRB soil group, clay, silt, sand and pH at six depths (SoilGrids 2.0).</li>
+<li>nbi_climate.csv: monthly climate, one row per plot × month, January 1979 – November 2026 (1,829,075 rows; 3,181 plots). Temperature, precipitation, humidity, vapour pressure deficit, cloud cover, shortwave and longwave radiation, wind, reference evapotranspiration, climate moisture index, surface pressure (AgERA5 v2.0, ERA5-Land).</li>
+<li>species_codes.csv: NBI species codes with scientific name, Dutch name and type (63 rows).</li>
+<li>README.md: column definitions, units, methods, sources and terms of use.</li>
+<li>LICENSE: CC BY 4.0.</li>
+</ul>
+<p>Plot locations are confidential: plots are located only by their INSPIRE 1 km grid cell, and all forcings are computed for that cell. The tables are built from public sources by the code at <a href="https://github.com/future-forests/forecast-challenge">https://github.com/future-forests/forecast-challenge</a>.</p>
+<p>Terms of use: CC BY 4.0. Any publication using the NBI data must include an acknowledgement to the Dutch Ministry of Agriculture, Fisheries, Food Security and Nature (LVVN) and cite Schelhaas et al. (2022), Zevende Nederlandse Bosinventarisatie, WOt-rapport 142. Contains modified Copernicus Climate Change Service information (2026). See README.md for all source citations.</p>

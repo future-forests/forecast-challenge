@@ -39,6 +39,15 @@ CLIMATE_TABLE = OUTPUT_DIR / "nbi_climate.csv"
 CHECKS_DIR = OUTPUT_DIR / "checks"  # distribution figures of the forecast table
 MISSING_DATA_DIR = Path("../missing_data")  # in git: why plots, rows and values are missing
 
+# ---- Zenodo archive (release_zenodo.py) -----------------------------------------
+ZENODO_DIR = Path("zenodo")  # in git: README and licence packed with the tables
+ZENODO_DESCRIPTION = ZENODO_DIR / "description.html"  # description of the Zenodo record (not packed)
+SPECIES_CODES = Path("../species_codes.csv")  # in git, root folder
+ARCHIVE_FOLDER = "dutch-forecast-challenge-pilot"  # top folder inside the zip
+ARCHIVE_ZIP = OUTPUT_DIR / "zenodo" / f"{ARCHIVE_FOLDER}.zip"
+ARCHIVE_FILES = [ZENODO_DIR / "README.md", ZENODO_DIR / "LICENSE",
+                 FORECAST_TABLE, ENVIRONMENT_TABLE, CLIMATE_TABLE, SPECIES_CODES]
+
 
 # ---- file names inside the download folders -------------------------------------
 ASTER_TILE_PREFIX = "ASTGTMV003_"

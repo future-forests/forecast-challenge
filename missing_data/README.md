@@ -68,7 +68,3 @@ Of the 1,413 permanent plots, 1,381 are in the table for both surveys. Of the ot
 | class 0 "removed" (no DBH) | 6,800 | 5,615 | tree gone since the previous survey; NBI7 fate in `harvest_status` |
 | dead / lying classes | 4,711 + 33 + 4 + 4,266 + 590 | 5,162 + 995 + 4,705 + 1,305 | NBI6: 4–8; NBI7: 5–8 |
 | living ≥ 5 cm but outside the current circle (`stems_per_ha` = 0) | 1,598 | 1,935 | the radius shrank; the tree is kept for rematch only |
-
-## 6. Data source mix-up (fixed)
-
-Before 2026-11-25, the NBI6 tree input of the code (`dev/data/NBI6_boomgegevens.csv`) held the **MFV** (2001–2005) tree table, not NBI6: 99.997% of rows match `data_MFV_boomgegevens` in the Access database. As a result, earlier "NBI6 → NBI7" growth and recruitment were actually MFV → NBI7. `dev/data/NBI6_boomgegevens.csv` is now exported from `data_NBI6_boomgegevens` (`mdb-export`).
