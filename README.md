@@ -6,6 +6,8 @@
   <a href="https://ecoforecast.org/european-ecological-forecasting-initiative/"><img src="logos/efi_europe.png" alt="European Ecological Forecasting Initiative (EEFI)" height="50"></a>
 </p>
 
+**#NOTE: Thanks to valuable feedback from the people interested in the challenge we will implement several improvements in the very beginning of 2027. Feel free to reach out if you have further comments to the current setup!**
+
 # Future Forests Forecast Challenge
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24829105.svg)](https://doi.org/10.5281/zenodo.24829105)
